@@ -68,6 +68,7 @@ struct DispatchState {
     rekognition: Arc<services::rekognition::RekognitionState>,
     sagemaker: Arc<services::sagemaker::SageMakerState>,
     cloudtrail: Arc<services::cloudtrail::CloudTrailState>,
+    cognitoidentity: Arc<services::cognitoidentity::CognitoIdentityState>,
     codecommit: Arc<services::codecommit::CodeCommitState>,
     codedeploy: Arc<services::codedeploy::CodeDeployState>,
     documentdb: Arc<services::documentdb::DocumentDbState>,
@@ -399,6 +400,7 @@ fn build_router(
         rekognition: Arc::new(services::rekognition::RekognitionState::new(&_db)),
         sagemaker: Arc::new(services::sagemaker::SageMakerState::new(&_db)),
         cloudtrail: Arc::new(services::cloudtrail::CloudTrailState::new(&_db)),
+        cognitoidentity: Arc::new(services::cognitoidentity::CognitoIdentityState::new(&_db)),
         codecommit: Arc::new(services::codecommit::CodeCommitState::new(&_db)),
         codedeploy: Arc::new(services::codedeploy::CodeDeployState::new(&_db)),
         documentdb: Arc::new(services::documentdb::DocumentDbState::new(&_db)),
@@ -710,6 +712,13 @@ async fn dispatch_handler(
             return services::rekognition::handle_request(&ds.rekognition, target, &payload).await;
         } else if target.starts_with("SageMaker") {
             return services::sagemaker::handle_request(&ds.sagemaker, target, &payload).await;
+        } else if target.starts_with("AWSCognitoIdentityService") {
+            return services::cognitoidentity::handle_request(
+                &ds.cognitoidentity,
+                target,
+                &payload,
+            )
+            .await;
         } else if target.starts_with("CloudTrail_20131101")
             || target.contains("CloudTrail_20131101")
         {

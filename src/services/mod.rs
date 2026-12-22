@@ -45,6 +45,7 @@ pub mod codedeploy;
 pub mod codeguru;
 pub mod codepipeline;
 pub mod cognito;
+pub mod cognitoidentity;
 pub mod comprehend;
 pub mod compute_optimizer;
 pub mod config_service;

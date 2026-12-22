@@ -1,0 +1,34 @@
+name = "laws"
+version = "0.0.0"
+status = "active"
+path = "."
+tags = ["rust", "aws", "emulator", "axum"]
+
+[paul]
+version = "1.4"
+source = "https://chrisai.cv/skool"
+
+[milestone]
+name = "None"
+version = "0.0.0"
+status = "not_started"
+phases = 0
+
+[phase]
+number = 0
+name = "None"
+status = "not_started"
+plans_completed = 0
+
+[loop]
+position = "PLAN"
+plan = "01-01"
+plan_path = "phases/01-api-parity/01-01-PLAN.md"
+
+[satellite]
+groom = true
+
+[stats]
+total_plans = 1
+total_phases = 0
+last_activity = "2026-12-22T15:10:00Z"

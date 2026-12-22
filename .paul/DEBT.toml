@@ -1,0 +1,10 @@
+# .paul/DEBT.toml — the debt store for this project.
+#
+# A SET with state, not a log: a row is edited in place, so every discharge is a
+# diff. Contrast `.paul/ledger.toml`, which is append-only.
+#
+# Written by: apply-phase deviations, unify-phase reconciliation, verify-work UAT.
+# Read by:    ~/.agents/paul-framework/scripts/debt.py at the gates PAUL passes.
+#
+# status: open | done | dropped     (overdue/scheduled/waiting are COMPUTED)
+# Schema: @src/templates/DEBT.toml.md
