@@ -1,8 +1,10 @@
 pub mod s3;
+pub mod s3_policy;
 pub mod sns;
 pub mod sqs;
 
 pub mod accessanalyzer;
+pub mod account;
 pub mod acm;
 pub mod acm_pca;
 pub mod amp;

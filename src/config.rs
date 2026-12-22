@@ -1,4 +1,17 @@
 use clap::Parser;
+use std::sync::OnceLock;
+
+static IDENTITY: OnceLock<(String, String)> = OnceLock::new();
+
+/// The emulated account ID, set once at startup from `--account-id`.
+pub fn account_id() -> &'static str {
+    IDENTITY.get().map_or("000000000000", |i| i.0.as_str())
+}
+
+/// The emulated region, set once at startup from `--region`.
+pub fn region() -> &'static str {
+    IDENTITY.get().map_or("us-east-1", |i| i.1.as_str())
+}
 
 #[derive(Parser, Debug, Clone)]
 #[command(
@@ -37,6 +50,11 @@ pub struct Config {
 }
 
 impl Config {
+    /// Makes the account and region available to every service.
+    pub fn publish_identity(&self) {
+        let _ = IDENTITY.set((self.account_id.clone(), self.region.clone()));
+    }
+
     /// Resolve the SQLite database path. Uses `--db-path` if given, otherwise
     /// falls back to the platform config directory.
     pub fn resolve_db_path(&self) -> String {

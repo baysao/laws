@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::body::Bytes;
@@ -9,6 +10,7 @@ use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::config::account_id;
 use crate::error::LawsError;
 use crate::pagination::{paginate_params, query_xml_tail};
 use crate::protocol::query::{parse_query_request, xml_error_response, xml_response};
@@ -18,7 +20,8 @@ use crate::storage::mem::MemoryStore;
 // Constants
 // ---------------------------------------------------------------------------
 
-const ACCOUNT_ID: &str = "000000000000";
+const NO_SUCH_ENTITY: (&str, u16) = ("NoSuchEntity", 404);
+const ENTITY_EXISTS: (&str, u16) = ("EntityAlreadyExists", 409);
 
 // ---------------------------------------------------------------------------
 // Data model
@@ -40,6 +43,25 @@ pub struct IamRole {
     pub assume_role_policy_document: String,
     pub attached_policies: Vec<String>,
     pub create_date: String,
+    /// Policy documents written directly on the role, by policy name.
+    #[serde(default)]
+    pub inline_policies: BTreeMap<String, String>,
+    #[serde(default)]
+    pub tags: BTreeMap<String, String>,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default = "default_path")]
+    pub path: String,
+    #[serde(default = "default_session")]
+    pub max_session_duration: u32,
+}
+
+fn default_path() -> String {
+    "/".to_string()
+}
+
+fn default_session() -> u32 {
+    3600
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -95,12 +117,16 @@ pub fn router(state: Arc<IamState>) -> axum::Router {
 // Main dispatch handler
 // ---------------------------------------------------------------------------
 
+/// Changes read a record, edit a copy, and store it, so they take turns.
+static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 pub fn handle_request(
     state: &IamState,
     headers: &axum::http::HeaderMap,
     body: &axum::body::Bytes,
     uri: &axum::http::Uri,
 ) -> Response {
+    let _turn = crate::persistence::take_turn(&TURN);
     let req = match parse_query_request(uri, headers, body) {
         Ok(r) => r,
         Err(e) => return xml_error_response(&e),
@@ -121,6 +147,19 @@ pub fn handle_request(
         "ListPolicies" => list_policies(state),
         "AttachRolePolicy" => attach_role_policy(state, &req.params),
         "DetachRolePolicy" => detach_role_policy(state, &req.params),
+        "PutRolePolicy" => put_role_policy(state, &req.params),
+        "GetRolePolicy" => get_role_policy(state, &req.params),
+        "DeleteRolePolicy" => delete_role_policy(state, &req.params),
+        "ListRolePolicies" => list_role_policies(state, &req.params),
+        "UpdateRole" | "UpdateRoleDescription" => update_role(state, &req.action, &req.params),
+        "UpdateAssumeRolePolicy" => update_assume_role_policy(state, &req.params),
+        "TagRole" => tag_role(state, &req.params),
+        "UntagRole" => untag_role(state, &req.params),
+        "ListRoleTags" => list_role_tags(state, &req.params),
+        "ListInstanceProfilesForRole" => list_instance_profiles_for_role(state, &req.params),
+        "GetPolicy" => get_policy(state, &req.params),
+        "GetPolicyVersion" => get_policy_version(state, &req.params),
+        "ListPolicyVersions" => list_policy_versions(state, &req.params),
         "ListAttachedUserPolicies" => list_attached_user_policies(&req.params),
         "ListGroupsForUser" => list_groups_for_user(&req.params),
         "ListAccessKeys" => list_access_keys(&req.params),
@@ -133,7 +172,7 @@ pub fn handle_request(
 
     match result {
         Ok((action, inner_xml)) => xml_response(&action, &inner_xml),
-        Err(e) => xml_error_response(&e),
+        Err(e) => xml_error_response(&e.named(NO_SUCH_ENTITY, ENTITY_EXISTS)),
     }
 }
 
@@ -179,6 +218,70 @@ fn user_xml(user: &IamUser) -> String {
     )
 }
 
+/// IAM returns policy documents percent-encoded (RFC 3986).
+fn encode_document(document: &str) -> String {
+    document
+        .bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                char::from(b).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Reads `Tags.member.1.Key`, `Tags.member.1.Value` and so on.
+fn parse_tags(params: &std::collections::HashMap<String, String>) -> BTreeMap<String, String> {
+    (1..)
+        .map_while(|n| {
+            let key = params.get(&format!("Tags.member.{n}.Key"))?;
+            let value = params.get(&format!("Tags.member.{n}.Value"));
+            Some((key.clone(), value.cloned().unwrap_or_default()))
+        })
+        .collect()
+}
+
+fn tags_xml(tags: &BTreeMap<String, String>) -> String {
+    let members: String = tags
+        .iter()
+        .map(|(k, v)| {
+            format!(
+                "<member><Key>{}</Key><Value>{}</Value></member>",
+                escape(k),
+                escape(v)
+            )
+        })
+        .collect();
+    format!("<Tags>{members}</Tags>")
+}
+
+fn find_role(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> Result<IamRole, LawsError> {
+    let role_name = require_param(params, "RoleName")?;
+    state
+        .roles
+        .get(role_name)
+        .ok_or_else(|| LawsError::NotFound(format!("role not found: {role_name}")))
+}
+
+fn require_document<'a>(
+    params: &'a std::collections::HashMap<String, String>,
+    key: &str,
+) -> Result<&'a str, LawsError> {
+    let document = require_param(params, key)?;
+    match serde_json::from_str::<serde_json::Value>(document) {
+        Ok(serde_json::Value::Object(_)) => Ok(document),
+        _ => Err(LawsError::Service {
+            code: "MalformedPolicyDocument",
+            status: 400,
+            message: "The policy document is not a JSON object.".into(),
+        }),
+    }
+}
+
 fn role_xml(role: &IamRole) -> String {
     let policies_xml: String = role
         .attached_policies
@@ -191,14 +294,22 @@ fn role_xml(role: &IamRole) -> String {
         r#"<RoleName>{}</RoleName>
       <RoleId>{}</RoleId>
       <Arn>{}</Arn>
+      <Path>{}</Path>
+      <Description>{}</Description>
+      <MaxSessionDuration>{}</MaxSessionDuration>
       <AssumeRolePolicyDocument>{}</AssumeRolePolicyDocument>
       <AttachedPolicies>{}</AttachedPolicies>
+      {}
       <CreateDate>{}</CreateDate>"#,
         escape(&role.role_name),
         escape(&role.role_id),
         escape(&role.arn),
-        escape(&role.assume_role_policy_document),
+        escape(&role.path),
+        escape(&role.description),
+        role.max_session_duration,
+        encode_document(&role.assume_role_policy_document),
         policies_xml,
+        tags_xml(&role.tags),
         escape(&role.create_date),
     )
 }
@@ -208,6 +319,7 @@ fn policy_xml(policy: &IamPolicy) -> String {
         r#"<PolicyName>{}</PolicyName>
       <PolicyId>{}</PolicyId>
       <Arn>{}</Arn>
+      <DefaultVersionId>v1</DefaultVersionId>
       <PolicyDocument>{}</PolicyDocument>
       <CreateDate>{}</CreateDate>"#,
         escape(&policy.policy_name),
@@ -237,7 +349,7 @@ fn create_user(
     let user = IamUser {
         user_name: user_name.to_owned(),
         user_id: Uuid::new_v4().to_string(),
-        arn: format!("arn:aws:iam::{ACCOUNT_ID}:user/{user_name}"),
+        arn: format!("arn:aws:iam::{}:user/{user_name}", account_id()),
         create_date: Utc::now().to_rfc3339(),
     };
 
@@ -305,13 +417,22 @@ fn create_role(
         )));
     }
 
+    let path = params.get("Path").cloned().unwrap_or_else(default_path);
     let role = IamRole {
         role_name: role_name.to_owned(),
         role_id: Uuid::new_v4().to_string(),
-        arn: format!("arn:aws:iam::{ACCOUNT_ID}:role/{role_name}"),
+        arn: format!("arn:aws:iam::{}:role{path}{role_name}", account_id()),
         assume_role_policy_document: assume_role_doc,
         attached_policies: Vec::new(),
         create_date: Utc::now().to_rfc3339(),
+        inline_policies: BTreeMap::new(),
+        tags: parse_tags(params),
+        description: params.get("Description").cloned().unwrap_or_default(),
+        path,
+        max_session_duration: params
+            .get("MaxSessionDuration")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or_else(default_session),
     };
 
     let xml = format!("<Role>{}</Role>", role_xml(&role));
@@ -324,12 +445,15 @@ fn delete_role(
     state: &IamState,
     params: &std::collections::HashMap<String, String>,
 ) -> ActionResult {
-    let role_name = require_param(params, "RoleName")?;
-
-    state
-        .roles
-        .remove(role_name)
-        .ok_or_else(|| LawsError::NotFound(format!("role not found: {role_name}")))?;
+    let role = find_role(state, params)?;
+    if !role.attached_policies.is_empty() || !role.inline_policies.is_empty() {
+        return Err(LawsError::Service {
+            code: "DeleteConflict",
+            status: 409,
+            message: "Cannot delete entity, must remove its policies first.".into(),
+        });
+    }
+    state.roles.remove(&role.role_name);
 
     Ok(("DeleteRole".into(), String::new()))
 }
@@ -372,7 +496,7 @@ fn create_policy(
     let policy = IamPolicy {
         policy_name: policy_name.to_owned(),
         policy_id: Uuid::new_v4().to_string(),
-        arn: format!("arn:aws:iam::{ACCOUNT_ID}:policy/{policy_name}"),
+        arn: format!("arn:aws:iam::{}:policy/{policy_name}", account_id()),
         document,
         create_date: Utc::now().to_rfc3339(),
     };
@@ -554,12 +678,263 @@ fn get_group(params: &std::collections::HashMap<String, String>) -> ActionResult
         r#"<Group>
   <GroupName>{gn}</GroupName>
   <GroupId>AGPA000000000000</GroupId>
-  <Arn>arn:aws:iam::{ACCOUNT_ID}:group/{gn}</Arn>
+  <Arn>arn:aws:iam::{account}:group/{gn}</Arn>
   <CreateDate>2024-01-01T00:00:00Z</CreateDate>
 </Group>
 <Users></Users>
 <IsTruncated>false</IsTruncated>"#,
         gn = escape(group_name),
+        account = account_id(),
     );
     Ok(("GetGroup".into(), xml))
+}
+
+// ---------------------------------------------------------------------------
+// Inline role policies
+// ---------------------------------------------------------------------------
+
+fn put_role_policy(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let mut role = find_role(state, params)?;
+    let name = require_param(params, "PolicyName")?;
+    let document = require_document(params, "PolicyDocument")?;
+    role.inline_policies
+        .insert(name.to_owned(), document.to_owned());
+    state.roles.insert(role.role_name.clone(), role);
+    Ok(("PutRolePolicy".into(), String::new()))
+}
+
+fn get_role_policy(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let role = find_role(state, params)?;
+    let name = require_param(params, "PolicyName")?;
+    let document = role
+        .inline_policies
+        .get(name)
+        .ok_or_else(|| LawsError::NotFound(format!("role policy not found: {name}")))?;
+    let xml = format!(
+        "<RoleName>{}</RoleName><PolicyName>{}</PolicyName><PolicyDocument>{}</PolicyDocument>",
+        escape(&role.role_name),
+        escape(name),
+        encode_document(document)
+    );
+    Ok(("GetRolePolicy".into(), xml))
+}
+
+fn delete_role_policy(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let mut role = find_role(state, params)?;
+    let name = require_param(params, "PolicyName")?;
+    role.inline_policies
+        .remove(name)
+        .ok_or_else(|| LawsError::NotFound(format!("role policy not found: {name}")))?;
+    state.roles.insert(role.role_name.clone(), role);
+    Ok(("DeleteRolePolicy".into(), String::new()))
+}
+
+fn list_role_policies(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let members: String = find_role(state, params)?
+        .inline_policies
+        .keys()
+        .map(|name| format!("<member>{}</member>", escape(name)))
+        .collect();
+    let xml = format!("<PolicyNames>{members}</PolicyNames><IsTruncated>false</IsTruncated>");
+    Ok(("ListRolePolicies".into(), xml))
+}
+
+// ---------------------------------------------------------------------------
+// Role settings and tags
+// ---------------------------------------------------------------------------
+
+fn update_role(
+    state: &IamState,
+    action: &str,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let mut role = find_role(state, params)?;
+    if let Some(description) = params.get("Description") {
+        role.description = description.clone();
+    }
+    if let Some(seconds) = params
+        .get("MaxSessionDuration")
+        .and_then(|v| v.parse().ok())
+    {
+        role.max_session_duration = seconds;
+    }
+    let xml = if action == "UpdateRoleDescription" {
+        format!("<Role>{}</Role>", role_xml(&role))
+    } else {
+        String::new()
+    };
+    state.roles.insert(role.role_name.clone(), role);
+    Ok((action.into(), xml))
+}
+
+fn update_assume_role_policy(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let mut role = find_role(state, params)?;
+    role.assume_role_policy_document = require_document(params, "PolicyDocument")?.to_owned();
+    state.roles.insert(role.role_name.clone(), role);
+    Ok(("UpdateAssumeRolePolicy".into(), String::new()))
+}
+
+fn tag_role(state: &IamState, params: &std::collections::HashMap<String, String>) -> ActionResult {
+    let mut role = find_role(state, params)?;
+    role.tags.extend(parse_tags(params));
+    state.roles.insert(role.role_name.clone(), role);
+    Ok(("TagRole".into(), String::new()))
+}
+
+fn untag_role(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let mut role = find_role(state, params)?;
+    for key in (1..).map_while(|n| params.get(&format!("TagKeys.member.{n}"))) {
+        role.tags.remove(key);
+    }
+    state.roles.insert(role.role_name.clone(), role);
+    Ok(("UntagRole".into(), String::new()))
+}
+
+fn list_role_tags(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let xml = format!(
+        "{}<IsTruncated>false</IsTruncated>",
+        tags_xml(&find_role(state, params)?.tags)
+    );
+    Ok(("ListRoleTags".into(), xml))
+}
+
+/// Instance profiles are not emulated, so a role never has one.
+fn list_instance_profiles_for_role(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    find_role(state, params)?;
+    let xml = "<InstanceProfiles></InstanceProfiles><IsTruncated>false</IsTruncated>";
+    Ok(("ListInstanceProfilesForRole".into(), xml.into()))
+}
+
+// ---------------------------------------------------------------------------
+// Managed policy reads (each policy has the single version v1)
+// ---------------------------------------------------------------------------
+
+fn find_policy(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> Result<IamPolicy, LawsError> {
+    let arn = require_param(params, "PolicyArn")?;
+    state
+        .policies
+        .get(arn.rsplit('/').next().unwrap_or(arn))
+        .filter(|p| p.arn == arn)
+        .ok_or_else(|| LawsError::NotFound(format!("policy not found: {arn}")))
+}
+
+fn get_policy(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let xml = format!(
+        "<Policy>{}</Policy>",
+        policy_xml(&find_policy(state, params)?)
+    );
+    Ok(("GetPolicy".into(), xml))
+}
+
+fn version_xml(policy: &IamPolicy) -> String {
+    format!(
+        "<Document>{}</Document><VersionId>v1</VersionId>\
+         <IsDefaultVersion>true</IsDefaultVersion><CreateDate>{}</CreateDate>",
+        encode_document(&policy.document),
+        escape(&policy.create_date)
+    )
+}
+
+fn get_policy_version(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let policy = find_policy(state, params)?;
+    let version = require_param(params, "VersionId")?;
+    if version != "v1" {
+        return Err(LawsError::NotFound(format!(
+            "policy version not found: {version}"
+        )));
+    }
+    let xml = format!("<PolicyVersion>{}</PolicyVersion>", version_xml(&policy));
+    Ok(("GetPolicyVersion".into(), xml))
+}
+
+fn list_policy_versions(
+    state: &IamState,
+    params: &std::collections::HashMap<String, String>,
+) -> ActionResult {
+    let xml = format!(
+        "<Versions><member>{}</member></Versions><IsTruncated>false</IsTruncated>",
+        version_xml(&find_policy(state, params)?)
+    );
+    Ok(("ListPolicyVersions".into(), xml))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn params(pairs: &[(&str, &str)]) -> HashMap<String, String> {
+        pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn a_role_with_an_inline_policy_cannot_be_deleted() {
+        let state = IamState::default();
+        let role = params(&[
+            ("RoleName", "copy"),
+            ("AssumeRolePolicyDocument", "{}"),
+            ("PolicyName", "p"),
+            ("PolicyDocument", r#"{"Statement":[]}"#),
+            ("Tags.member.1.Key", "env"),
+            ("Tags.member.1.Value", "test"),
+        ]);
+        let (_, xml) = create_role(&state, &role).unwrap();
+        assert!(xml.contains("<Key>env</Key><Value>test</Value>"));
+        put_role_policy(&state, &role).unwrap();
+        let (_, xml) = get_role_policy(&state, &role).unwrap();
+        assert!(xml.contains("%7B%22Statement%22%3A%5B%5D%7D"));
+        let error = delete_role(&state, &role).unwrap_err();
+        assert_eq!(error.error_code(), "DeleteConflict");
+        delete_role_policy(&state, &role).unwrap();
+        delete_role(&state, &role).unwrap();
+    }
+
+    #[test]
+    fn a_policy_that_is_not_json_is_refused() {
+        let state = IamState::default();
+        let role = params(&[
+            ("RoleName", "r"),
+            ("PolicyName", "p"),
+            ("PolicyDocument", "nope"),
+        ]);
+        create_role(&state, &role).unwrap();
+        let error = put_role_policy(&state, &role).unwrap_err();
+        assert_eq!(error.error_code(), "MalformedPolicyDocument");
+    }
 }

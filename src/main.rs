@@ -153,6 +153,7 @@ async fn main() {
         .init();
 
     let config = Config::parse();
+    config.publish_identity();
     let addr = format!("{}:{}", config.host, config.port);
 
     // Handle --persist / --reset
@@ -482,6 +483,11 @@ fn build_router(
         lambda: lambda_state,
     };
 
+    let cloudwatch_cbor_router =
+        services::cloudwatch::cbor_router(dispatch_state.cloudwatch.clone());
+    let account_router =
+        services::account::router(Arc::new(services::account::AccountState::new(&_db)));
+
     let dispatch_router: Router<()> = Router::<DispatchState>::new()
         .route("/", axum::routing::post(dispatch_handler))
         .route(
@@ -500,6 +506,8 @@ fn build_router(
         .merge(cloudfront_router)
         .merge(batch_router)
         .merge(backup_router)
+        .merge(cloudwatch_cbor_router)
+        .merge(account_router)
         .merge(mq_router)
         .merge(xray_router)
         .merge(appsync_router)
@@ -705,6 +713,15 @@ async fn dispatch_handler(
         } else if target.starts_with("CloudTrail_20131101")
             || target.contains("CloudTrail_20131101")
         {
+            // Delegated administrators are kept with the organization
+            if target.ends_with("OrganizationDelegatedAdmin") {
+                return services::organizations::handle_request(
+                    &ds.organizations,
+                    target,
+                    &payload,
+                )
+                .await;
+            }
             return services::cloudtrail::handle_request(&ds.cloudtrail, target, &payload).await;
         } else if target.starts_with("CodeCommit_20150413") {
             return services::codecommit::handle_request(&ds.codecommit, target, &payload).await;
@@ -940,8 +957,26 @@ async fn dispatch_handler(
             "Subscribe",
             "Unsubscribe",
             "ListSubscriptions",
+            "ListSubscriptionsByTopic",
+            "GetTopicAttributes",
+            "SetTopicAttributes",
+            "GetSubscriptionAttributes",
+            "SetSubscriptionAttributes",
             "Publish",
         ];
+        // Several services share these names, so the ARN decides
+        let tag_actions = ["TagResource", "UntagResource", "ListTagsForResource"];
+        let tagged = tag_actions
+            .contains(&action.as_str())
+            .then(|| protocol::query::parse_query_request(&uri, &headers, &body).ok())
+            .flatten()
+            .and_then(|req| {
+                let arn = req
+                    .params
+                    .get("ResourceArn")
+                    .or(req.params.get("ResourceARN"))?;
+                arn.split(':').nth(2).map(String::from)
+            });
         let iam_actions = [
             "CreateUser",
             "DeleteUser",
@@ -957,6 +992,20 @@ async fn dispatch_handler(
             "ListPolicies",
             "AttachRolePolicy",
             "DetachRolePolicy",
+            "PutRolePolicy",
+            "GetRolePolicy",
+            "DeleteRolePolicy",
+            "ListRolePolicies",
+            "UpdateRole",
+            "UpdateRoleDescription",
+            "UpdateAssumeRolePolicy",
+            "TagRole",
+            "UntagRole",
+            "ListRoleTags",
+            "ListInstanceProfilesForRole",
+            "GetPolicy",
+            "GetPolicyVersion",
+            "ListPolicyVersions",
             "ListAttachedUserPolicies",
             "ListGroupsForUser",
             "ListAccessKeys",
@@ -1058,7 +1107,7 @@ async fn dispatch_handler(
 
         if sqs_actions.contains(&action.as_str()) {
             return services::sqs::handle_request(&ds.sqs, &headers, &body, &uri);
-        } else if sns_actions.contains(&action.as_str()) {
+        } else if sns_actions.contains(&action.as_str()) || tagged.as_deref() == Some("sns") {
             return services::sns::handle_request(&ds.sns, &headers, &body, &uri);
         } else if iam_actions.contains(&action.as_str()) {
             return services::iam::handle_request(&ds.iam, &headers, &body, &uri);
@@ -1066,7 +1115,9 @@ async fn dispatch_handler(
             return services::sts::handle_request(&ds.sts, &body);
         } else if ec2_actions.contains(&action.as_str()) {
             return services::ec2::handle_request(&ds.ec2, &headers, &body, &uri);
-        } else if cw_metric_actions.contains(&action.as_str()) {
+        } else if cw_metric_actions.contains(&action.as_str())
+            || tagged.as_deref() == Some("cloudwatch")
+        {
             return services::cloudwatch::handle_request(&ds.cloudwatch, &headers, &body, &uri);
         } else if autoscaling_actions.contains(&action.as_str()) {
             return services::autoscaling::handle_request(&ds.autoscaling, &headers, &body, &uri);

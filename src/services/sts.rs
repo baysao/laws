@@ -27,8 +27,8 @@ impl StsState {
 impl Default for StsState {
     fn default() -> Self {
         Self {
-            account_id: "000000000000".to_string(),
-            region: "us-east-1".to_string(),
+            account_id: crate::config::account_id().to_string(),
+            region: crate::config::region().to_string(),
         }
     }
 }
@@ -138,7 +138,7 @@ fn assume_role(
 
     let assumed_role_arn = format!(
         "arn:aws:sts::{}:assumed-role/{}/{}",
-        state.account_id,
+        role_arn.split(':').nth(4).unwrap_or(&state.account_id),
         role_arn.rsplit('/').next().unwrap_or("role"),
         role_session_name
     );

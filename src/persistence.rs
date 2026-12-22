@@ -322,6 +322,11 @@ impl<V: Clone + Send + Sync + 'static> PersistedDashMap<V> {
     }
 }
 
+/// Waits for the other changes to the same service to finish.
+pub fn take_turn(turn: &std::sync::Mutex<()>) -> std::sync::MutexGuard<'_, ()> {
+    turn.lock().unwrap_or_else(|broken| broken.into_inner())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
