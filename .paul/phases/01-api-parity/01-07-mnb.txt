@@ -1,0 +1,42 @@
+
+=== MNB-1 POST /appintegrations/eventIntegrations ===
+{"EventIntegrationArn":"arn:aws:app-integrations:us-east-1:000000000000:event-integration/connect-events"}
+status=200
+
+=== MNB-2 GET /appintegrations/eventIntegrations/connect-events ===
+{"Description":"d","EventBridgeBus":"default","EventFilter":{"Source":"aws.connect"},"EventIntegrationArn":"arn:aws:app-integrations:us-east-1:000000000000:event-integration/connect-events","Name":"connect-events","Tags":{"env":"test"}}
+status=200
+
+=== MNB-3 GET /appintegrations/eventIntegrations (list) ===
+{"EventIntegrations":[{"Description":"d","EventBridgeBus":"default","EventFilter":{"Source":"aws.connect"},"EventIntegrationArn":"arn:aws:app-integrations:us-east-1:000000000000:event-integration/connect-events","Name":"connect-events","Tags":{"env":"test"}}]}
+status=200
+
+=== MNB-4 GET /appintegrations/eventIntegrations/nope/associations ===
+{"__type":"ResourceNotFoundException","message":"Event integration nope does not exist."}
+status=404
+
+=== MNB-5 POST /appintegrations/dataIntegrations ===
+{"Arn":"arn:aws:app-integrations:us-east-1:000000000000:data-integration/f208b52b-a9d5-4bf0-9765-e7a1b9dc1bc1","FileConfiguration":{"Folders":["/a"]},"Id":"f208b52b-a9d5-4bf0-9765-e7a1b9dc1bc1","KmsKey":"arn:aws:kms:us-east-1:000000000000:key/1","Name":"sync","ObjectConfiguration":{},"ScheduleConfiguration":{"FirstExecutionFrom":"2026-01-01T00:00:00Z","Object":"*"},"SourceURI":"s3://bucket/prefix","Tags":{"env":"test"}}
+status=200
+
+=== MNB-6 GET /appintegrations/dataIntegrations (list) ===
+{"DataIntegrations":[{"Arn":"arn:aws:app-integrations:us-east-1:000000000000:data-integration/f208b52b-a9d5-4bf0-9765-e7a1b9dc1bc1","Name":"sync","SourceURI":"s3://bucket/prefix"}]}
+status=200
+
+=== MNB-7 X-Amz-Target ResourceGroupsTaggingAPI_20170126.GetTagKeys ===
+{"PaginationToken":"","TagKeys":[]}
+status=200
+
+=== MNB-8 X-Amz-Target CloudWatch_20100801.DescribeAlarms ===
+<DescribeAlarmsResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+  <DescribeAlarmsResult>
+    <CompositeAlarms></CompositeAlarms><MetricAlarms></MetricAlarms>
+  </DescribeAlarmsResult>
+  <ResponseMetadata>
+    <RequestId>fd23c590-a374-4169-99b7-c0f20c1aba44</RequestId>
+  </ResponseMetadata>
+</DescribeAlarmsResponse>
+status=200
+
+=== MNB-9 GET /dashboard/ ===
+status=200

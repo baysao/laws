@@ -17,21 +17,21 @@ See: .paul/PROJECT.md (updated 2026-12-22T14:29:50Z)
 
 Milestone: v0.1 Initial Release
 Phase: 1 of TBD (API Parity with floci) — In progress
-Plan: 01-04 unified (bcmdataexports); 01-03 created, awaiting approval
-Status: 01-04 verified and recorded, next is APPLY on 01-03
-Last activity: 2026-12-23 — 01-04 applied + unified: bcmdataexports wired at control-plane
-  parity, 77 tests pass, all 7 ops proven over live HTTP
+Plan: 01-04 unified (bcmdataexports); 01-07 applied + SUMMARY written, awaiting UNIFY
+Status: 01-07 applied and verified; next is /paul:unify on 01-07
+Last activity: 2026-12-23 — 01-07 applied: appintegrations mounted at `/appintegrations`,
+  7 unit tests, 108 total pass, 9 live probes green, must-not-break red/green saved
 
 Progress:
-- Milestone: [██░░░░░░░░] 15%
-- Phase 1: [█░░░░░░░░░] 9% (3 of ~34 services)
+- Milestone: [██░░░░░░░░] 16%
+- Phase 1: [█░░░░░░░░░] 12% (4 of ~34 services)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ○     [01-04 applied + unified; 01-03..01-07 approved]
+  ✓        ✓        ○     [01-04 and 01-07 applied; 01-07 awaiting UNIFY; 01-03, 01-05, 01-06 pending]
 ```
 
 ## Accumulated Context
@@ -80,9 +80,9 @@ PLAN ──▶ APPLY ──▶ UNIFY
 ## Session Continuity
 
 Last session: 2026-12-23
-Stopped at: Plan 01-04 unified (bcmdataexports, 77 tests pass, live matrix green)
-Next action: Run /paul:apply .paul/phases/01-api-parity/01-03-PLAN.md
-Resume file: .paul/phases/01-api-parity/01-04-SUMMARY.md
+Stopped at: Plan 01-07 applied (appintegrations, 108 tests pass, 9 live probes green)
+Next action: Run /paul:unify .paul/phases/01-api-parity/01-07-SUMMARY.md
+Resume file: .paul/phases/01-api-parity/01-07-SUMMARY.md
 
 ---
 *STATE.md — Updated after every significant action*

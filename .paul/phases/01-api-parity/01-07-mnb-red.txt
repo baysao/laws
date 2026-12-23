@@ -1,0 +1,48 @@
+
+=== MNB-1 POST /appintegrations/eventIntegrations ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NotImplemented</Code><Message>laws does not support multipart uploads</Message><RequestId>bd08973b-99b2-4f22-8f84-730748e58628</RequestId></Error>
+status=501
+
+=== MNB-2 GET /appintegrations/eventIntegrations/connect-events ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist: appintegrations</Message><RequestId>097a240b-e81e-4352-9242-02f40ad9029f</RequestId></Error>
+status=404
+
+=== MNB-3 GET /appintegrations/eventIntegrations (list) ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist: appintegrations</Message><RequestId>bc8d2511-2001-4262-9e93-2f70f04b311b</RequestId></Error>
+status=404
+
+=== MNB-4 GET /appintegrations/eventIntegrations/nope/associations ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist: appintegrations</Message><RequestId>928e1ee9-de72-4674-bc5e-48ced6e07e0f</RequestId></Error>
+status=404
+
+=== MNB-5 POST /appintegrations/dataIntegrations ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NotImplemented</Code><Message>laws does not support multipart uploads</Message><RequestId>f3dd7e7a-14da-431c-a208-101ce7a6569e</RequestId></Error>
+status=501
+
+=== MNB-6 GET /appintegrations/dataIntegrations (list) ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist: appintegrations</Message><RequestId>11ec61c3-fd37-4262-9808-33e97c08cc4a</RequestId></Error>
+status=404
+
+=== MNB-7 X-Amz-Target ResourceGroupsTaggingAPI_20170126.GetTagKeys ===
+{"PaginationToken":"","TagKeys":[]}
+status=200
+
+=== MNB-8 X-Amz-Target CloudWatch_20100801.DescribeAlarms ===
+<DescribeAlarmsResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+  <DescribeAlarmsResult>
+    <CompositeAlarms></CompositeAlarms><MetricAlarms></MetricAlarms>
+  </DescribeAlarmsResult>
+  <ResponseMetadata>
+    <RequestId>5126b4bf-8e1d-4740-a080-bf919fa46f22</RequestId>
+  </ResponseMetadata>
+</DescribeAlarmsResponse>
+status=200
+
+=== MNB-9 GET /dashboard/ ===
+status=200
