@@ -38,3 +38,33 @@ owner = "agent"
 trigger = "event:oam-live-probe-needed"
 check = { type = "file_exists", path = ".paul/phases/01-api-parity/01-03-mnb.sh" }
 note = "01-03 names a live probe gate (01-03-mnb.sh) that was never written, so the gate is skipped and oam.rs is covered only by cargo check plus its 8 unit tests. Write the probe before the next phase leans on OAM routing end to end."
+
+[[debt]]
+id = "DEBT-004"
+title = "Add the 15 WAFv2 association, logging and permission-policy operations"
+kind = "tech"
+origin = "01-05 boundaries"
+owner = "agent"
+trigger = "event:waf-association-store"
+check = { type = "text_present", path = "src/services/waf.rs", pattern = "AssociateWebACL" }
+note = "01-05 ships the 20 resource operations. AssociateWebACL, DisassociateWebACL, GetWebACLForResource, ListResourcesForWebACL, the four logging-configuration ops and the three permission-policy ops answer WAFInvalidOperationException, so a CLI calling wafv2 associate-web-acl fails. 01-06 owns them with the stores they read."
+
+[[debt]]
+id = "DEBT-005"
+title = "Refuse DeleteWebACL while the ACL is still associated with a resource"
+kind = "tech"
+origin = "01-05 boundaries"
+owner = "agent"
+trigger = "event:waf-association-store"
+check = { type = "text_present", path = "src/services/waf.rs", pattern = "WAFAssociatedItemException" }
+note = "floci guards at WafV2Service.java:150-153. 01-05 deletes unconditionally because the association store arrives with 01-06, so deleting an ACL that a CloudFront distribution or ALB still uses succeeds here and fails on AWS."
+
+[[debt]]
+id = "DEBT-006"
+title = "Parse WAF rule statements and count capacity the way AWS WCU accounting does"
+kind = "tech"
+origin = "01-05 boundaries"
+owner = "agent"
+trigger = "event:waf-rule-evaluation"
+check = { type = "text_present", path = "src/services/waf.rs", pattern = "fn evaluate_rules" }
+note = "01-05 stores Rules and Statements verbatim and CheckCapacity returns an estimate, so capacity numbers differ from AWS on nested and/or statements and no request is ever matched against a rule."
