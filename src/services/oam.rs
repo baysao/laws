@@ -113,7 +113,7 @@ pub fn list_tags_for(arn: &str) -> Option<Result<Tags, LawsError>> {
 /// Merged at the root: SDKs post to `/CreateSink` on the endpoint host.
 /// `GET /tags/{arn}` is deliberately absent; `backup` owns that route.
 pub fn router(state: Arc<OamState>) -> axum::Router {
-    let mut router = axum::Router::new()
+    let router = axum::Router::new()
         .route("/CreateSink", post(handle_create_sink))
         .route("/GetSink", post(handle_get_sink))
         .route("/ListSinks", post(handle_list_sinks))
@@ -126,11 +126,10 @@ pub fn router(state: Arc<OamState>) -> axum::Router {
         .route("/ListAttachedLinks", post(handle_list_attached_links))
         .route("/UpdateLink", post(handle_update_link))
         .route("/DeleteLink", post(handle_delete_link));
-    for end in ["", "/"] {
-        router = router
-            .route(&format!("/tags/{{arn}}{end}"), put(tag_resource).delete(untag_resource));
-    }
-    router.with_state(state)
+    // Catch-all: OAM ARNs carry a slash (`...:sink/<id>`).
+    router
+        .route("/tags/{*arn}", put(tag_resource).delete(untag_resource))
+        .with_state(state)
 }
 
 // ---------------------------------------------------------------------------

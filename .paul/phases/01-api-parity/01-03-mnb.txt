@@ -1,0 +1,8 @@
+must_not_break GREEN run - working tree, oam router merged
+date: 2026-12-23T03:46:58Z
+1 CreateSink             [200] {"Arn":"arn:aws:oam:us-east-1:000000000000:sink/f431db1a-77d3-4f89-ac32-8b14af3df31d","Id":"f431db1a-77d3-4f89-ac32-8b14af3df31d","Name":"probe-sink","Tags":{"env":"probe"}}
+2 GetTagKeys             [200]
+3 CloudWatch DescribeAlarms [200]
+4 GET backup vault tags  [200] {"Tags":{}}
+5 GET oam sink tags      [200] {"Tags":{"env":"probe"}}
+RESULT: PASS

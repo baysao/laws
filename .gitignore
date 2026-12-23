@@ -1,2 +1,5 @@
 /target
 ui/node_modules
+  
+# machine-local PAUL claims (see .paul/claims/, never committed)  
+.paul/claims/  
