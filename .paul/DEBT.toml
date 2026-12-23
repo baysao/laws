@@ -28,3 +28,13 @@ owner = "agent"
 trigger = "event:s3-write-from-service-layer"
 check = { type = "text_present", path = "src/services/bcmdataexports.rs", pattern = "s3_state" }
 note = "floci's CurEmissionScheduler writes a real report file into the target bucket. 01-04 records one DELIVERY_SUCCESS execution row instead, so reading the target S3 key after CreateExport returns NoSuchKey."
+
+[[debt]]
+id = "DEBT-003"
+title = "Give plan 01-03 its missing live probe script so the OAM gate is executable"
+kind = "tech"
+origin = "01-03 gates"
+owner = "agent"
+trigger = "event:oam-live-probe-needed"
+check = { type = "file_exists", path = ".paul/phases/01-api-parity/01-03-mnb.sh" }
+note = "01-03 names a live probe gate (01-03-mnb.sh) that was never written, so the gate is skipped and oam.rs is covered only by cargo check plus its 8 unit tests. Write the probe before the next phase leans on OAM routing end to end."

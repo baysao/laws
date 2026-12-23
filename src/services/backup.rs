@@ -116,14 +116,13 @@ pub fn router(state: Arc<BackupState>) -> axum::Router {
             .route(
                 &format!("/backup/plans/{{id}}/selections{end}"),
                 put(create_selection).get(list_selections),
-            )
-            .route(
-                &format!("/tags/{{arn}}{end}"),
-                get(list_tags).post(add_tags),
-            )
-            .route(&format!("/untag/{{arn}}{end}"), post(remove_tags));
+            );
     }
-    router.with_state(state)
+    // Catch-all: ARNs carry a slash (`...:backup-vault:name`, `...:sink/uuid`).
+    router
+        .route("/tags/{*arn}", get(list_tags).post(add_tags))
+        .route("/untag/{*arn}", post(remove_tags))
+        .with_state(state)
 }
 
 // ---------------------------------------------------------------------------
@@ -486,6 +485,11 @@ async fn delete_selection(
 // ---------------------------------------------------------------------------
 
 async fn list_tags(State(state): App, Path(arn): Path<String>) -> Response {
+    if let Some(result) =
+        crate::services::oam::list_tags_for(&arn).map(|r| r.map(|tags| json!({ "Tags": tags })))
+    {
+        return reply(result);
+    }
     reply(Ok(json!({ "Tags": tags::get(&state.tags, &arn) })))
 }
 
