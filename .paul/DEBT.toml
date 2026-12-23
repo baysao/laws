@@ -94,3 +94,5 @@ owner = "owner"
 trigger = "event:first-commit"
 check = { type = "command", run = "git ls-files --error-unmatch src/services/transcribe.rs .paul/phases/01-api-parity/01-09-SUMMARY.md .paul/runs/01-09-mnb-red.txt .paul/runs/01-09-mnb-green.txt .paul/runs/smoke_transcribe.ps1", expect = "src/services/transcribe.rs" }
 note = "UNIFIED != LANDED: auto_commit is false, so 01-09 closed with src/services/transcribe.rs, src/services/mod.rs, src/main.rs, the PLAN/SUMMARY, the smoke script and both red/green logs untracked or modified. Commit them before 01-10 builds on the hub files."
+status = "done"
+resolution = "Committed and pushed in eff095c (2026-12-23) after dropping the two oversized .paul/runs/_signer_*.txt scratch logs that made GitHub reject the push."
