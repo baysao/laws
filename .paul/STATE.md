@@ -17,21 +17,21 @@ See: .paul/PROJECT.md (updated 2026-12-22T14:29:50Z)
 
 Milestone: v0.1 Initial Release
 Phase: 1 of TBD (API Parity with floci) — In progress
-Plan: 01-04 unified (bcmdataexports); 01-07 applied + SUMMARY written, awaiting UNIFY
-Status: 01-07 applied and verified; next is /paul:unify on 01-07
-Last activity: 2026-12-23 — 01-07 applied: appintegrations mounted at `/appintegrations`,
+Plan: 01-01 through 01-07 all unified
+Status: Phase 1 in progress, 7 of ~34 absent services done; next is planning 01-08
+Last activity: 2026-12-23 — 01-07 unified: appintegrations mounted at `/appintegrations`,
   7 unit tests, 108 total pass, 9 live probes green, must-not-break red/green saved
 
 Progress:
 - Milestone: [██░░░░░░░░] 16%
-- Phase 1: [█░░░░░░░░░] 12% (4 of ~34 services)
+- Phase 1: [██░░░░░░░░] 21% (7 of ~34 services)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ○     [01-04 and 01-07 applied; 01-07 awaiting UNIFY; 01-03, 01-05, 01-06 pending]
+  ✓        ✓        ✓     [01-01 .. 01-07 all unified; nothing in flight]
 ```
 
 ## Accumulated Context
