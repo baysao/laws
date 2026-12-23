@@ -1,0 +1,11 @@
+must_not_break GREEN run — working tree, arm present
+date: 2026-12-23T00:04:50Z
+1 TagResources            -> {"FailedResourcesMap":{}}
+2 GetResources            -> ResourceTagMappingList [(orders, env=test, team=core)]
+3 UntagResources [env]    -> {"FailedResourcesMap":{}}
+4 GetResources after      -> ResourceTagMappingList [(orders, team=core)]
+5 GetTagKeys              -> ["team"]
+6 GetTagValues team       -> ["core"]
+7 type filter sqs, per=1  -> ResourceTagMappingList [(orders, team=core)], token ""
+8 CloudTrail DescribeTrails -> {"trailList":[]}
+9 CognitoIdentity ListIdentityPools -> {"IdentityPools":[]}

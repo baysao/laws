@@ -69,6 +69,7 @@ struct DispatchState {
     sagemaker: Arc<services::sagemaker::SageMakerState>,
     cloudtrail: Arc<services::cloudtrail::CloudTrailState>,
     cognitoidentity: Arc<services::cognitoidentity::CognitoIdentityState>,
+    resourcegroupstagging: Arc<services::resourcegroupstagging::ResourceGroupsTaggingState>,
     codecommit: Arc<services::codecommit::CodeCommitState>,
     codedeploy: Arc<services::codedeploy::CodeDeployState>,
     documentdb: Arc<services::documentdb::DocumentDbState>,
@@ -401,6 +402,9 @@ fn build_router(
         sagemaker: Arc::new(services::sagemaker::SageMakerState::new(&_db)),
         cloudtrail: Arc::new(services::cloudtrail::CloudTrailState::new(&_db)),
         cognitoidentity: Arc::new(services::cognitoidentity::CognitoIdentityState::new(&_db)),
+        resourcegroupstagging: Arc::new(
+            services::resourcegroupstagging::ResourceGroupsTaggingState::new(&_db),
+        ),
         codecommit: Arc::new(services::codecommit::CodeCommitState::new(&_db)),
         codedeploy: Arc::new(services::codedeploy::CodeDeployState::new(&_db)),
         documentdb: Arc::new(services::documentdb::DocumentDbState::new(&_db)),
@@ -719,6 +723,14 @@ async fn dispatch_handler(
                 &payload,
             )
             .await;
+        } else if target.starts_with("ResourceGroupsTaggingAPI") {
+            return services::resourcegroupstagging::handle_request(
+                &ds.resourcegroupstagging,
+                target,
+                &payload,
+            )
+            .await;
+
         } else if target.starts_with("CloudTrail_20131101")
             || target.contains("CloudTrail_20131101")
         {

@@ -149,6 +149,7 @@ pub mod rds;
 pub mod redshift;
 pub mod rekognition;
 pub mod resiliencehub;
+pub mod resourcegroupstagging;
 pub mod rolesanywhere;
 pub mod route53;
 pub mod route53domains;

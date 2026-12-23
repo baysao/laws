@@ -6,3 +6,22 @@ action = "plan"
 phase = 1
 plan = "01-01"
 at = "2026-12-22T15:10:00Z"
+
+[[entry]]
+action = "unify"
+phase = 1
+plan = "01-01"
+at = "2026-12-23T01:45:00Z"
+result = "verified"
+
+[[entry]]
+action = "plan"
+phase = 1
+plan = "01-02"
+at = "2026-12-23T00:00:00Z"
+
+[[entry]]
+action = "apply"
+phase = 1
+plan = "01-02"
+at = "2026-12-23T07:10:00Z"

@@ -9,26 +9,27 @@ version = "1.4"
 source = "https://chrisai.cv/skool"
 
 [milestone]
-name = "None"
-version = "0.0.0"
-status = "not_started"
-phases = 0
+name = "v0.1 Initial Release"
+version = "0.1.0"
+status = "in_progress"
+phases = 1
 
 [phase]
-number = 0
-name = "None"
-status = "not_started"
-plans_completed = 0
+number = 1
+name = "API Parity with floci"
+status = "planning"
+plans_completed = 2
 
 [loop]
-position = "PLAN"
-plan = "01-01"
-plan_path = "phases/01-api-parity/01-01-PLAN.md"
+position = "UNIFY"
+plan = "01-02"
+plan_path = "phases/01-api-parity/01-02-PLAN.md"
 
 [satellite]
 groom = true
 
 [stats]
-total_plans = 1
-total_phases = 0
-last_activity = "2026-12-22T15:10:00Z"
+total_plans = 2
+plans_completed = 2
+total_phases = 1
+last_activity = "2026-12-23T07:10:00Z"

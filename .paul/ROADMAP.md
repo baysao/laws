@@ -13,14 +13,14 @@ laws is a lightweight AWS service emulator written in Rust. It emulates 184 AWS 
 ## Current Milestone
 
 **v0.1 Initial Release** (v0.1.0)
-Status: Not started
+Status: In progress
 Phases: 0 of TBD complete
 
 ## Phases
 
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
-| 1 | API Parity with floci | 1 of TBD | Planning | - |
+| 1 | API Parity with floci | 1 of TBD complete, 1 created | In progress | - |
 
 ## Phase Details
 

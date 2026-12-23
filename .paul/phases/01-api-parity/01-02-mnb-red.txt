@@ -1,0 +1,6 @@
+must_not_break RED run — planted defect: dispatch arm removed from src/main.rs
+date: 2026-12-23T00:04:50Z
+--- request ---
+POST / X-Amz-Target: ResourceGroupsTaggingAPI_20170126.GetResources
+--- response ---
+HTTP body: Unknown service or action

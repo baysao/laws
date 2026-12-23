@@ -8,3 +8,13 @@
 #
 # status: open | done | dropped     (overdue/scheduled/waiting are COMPUTED)
 # Schema: @src/templates/DEBT.toml.md
+
+[[debt]]
+id = "DEBT-001"
+title = "Enumerate other services' live resources so GetResources sees untagged ones"
+kind = "tech"
+origin = "01-02 boundaries"
+owner = "agent"
+trigger = "event:cross-service-resource-registry"
+check = { type = "text_present", path = "src/services/mod.rs", pattern = "fn resources" }
+note = "floci merges provider resources in ResourceGroupsTaggingService.visibleEntries. laws has no registry, so 01-02 returns only ARNs written through TagResources."
