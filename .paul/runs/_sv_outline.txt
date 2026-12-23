@@ -1,0 +1,26 @@
+37:pub struct VectorBucket {
+38:    pub name: String,
+39:    pub arn: String,
+40:    pub creation_time: f64,
+41:    pub tags: Tags,
+42:    pub policy: Option<String>,
+46:pub struct VectorIndex {
+47:    pub bucket_name: String,
+48:    pub name: String,
+49:    pub arn: String,
+50:    pub creation_time: f64,
+51:    pub data_type: String,
+52:    pub dimension: usize,
+53:    pub distance_metric: String,
+54:    pub non_filterable_metadata_keys: Vec<String>,
+55:    pub tags: Tags,
+59:pub struct StoredVector {
+60:    pub key: String,
+61:    pub data: Vec<f32>,
+62:    pub metadata: Map<String, Value>,
+66:pub struct S3VectorsState {
+67:    pub buckets: PersistedDashMap<VectorBucket>,
+68:    pub indexes: PersistedDashMap<VectorIndex>,
+70:    pub vectors: PersistedDashMap<Vec<StoredVector>>,
+74:    pub fn new(db: &Option<Arc<SqliteStore>>) -> Self {
+91:pub fn router(state: Arc<S3VectorsState>) -> axum::Router {

@@ -63,6 +63,7 @@ struct DispatchState {
     organizations: Arc<services::organizations::OrganizationsState>,
     msk: Arc<services::msk::MskState>,
     textract: Arc<services::textract::TextractState>,
+    transcribe: Arc<services::transcribe::TranscribeState>,
     translate: Arc<services::translate::TranslateState>,
     comprehend: Arc<services::comprehend::ComprehendState>,
     rekognition: Arc<services::rekognition::RekognitionState>,
@@ -260,6 +261,8 @@ fn build_router(
         services::medialive::router(Arc::new(services::medialive::MediaLiveState::new(&_db)));
     let quicksight_router =
         services::quicksight::router(Arc::new(services::quicksight::QuickSightState::new(&_db)));
+    let s3vectors_router =
+        services::s3vectors::router(Arc::new(services::s3vectors::S3VectorsState::new(&_db)));
 
     // ── REST-based services (batch 6-10) ──
     let amp_router = services::amp::router(Arc::new(services::amp::AmpState::new(&_db)));
@@ -403,6 +406,7 @@ fn build_router(
         organizations: Arc::new(services::organizations::OrganizationsState::new(&_db)),
         msk: Arc::new(services::msk::MskState::new(&_db)),
         textract: Arc::new(services::textract::TextractState::new(&_db)),
+        transcribe: Arc::new(services::transcribe::TranscribeState::new(&_db)),
         translate: Arc::new(services::translate::TranslateState::new(&_db)),
         comprehend: Arc::new(services::comprehend::ComprehendState::new(&_db)),
         rekognition: Arc::new(services::rekognition::RekognitionState::new(&_db)),
@@ -547,6 +551,7 @@ fn build_router(
         .merge(glacier_router)
         .merge(medialive_router)
         .merge(quicksight_router)
+        .merge(s3vectors_router)
         // Batch 6-10 REST routers
         .nest("/amp", amp_router)
         .nest("/appintegrations", appintegrations_router)
@@ -718,6 +723,8 @@ async fn dispatch_handler(
             return services::msk::handle_request(&ds.msk, target, &payload).await;
         } else if target.starts_with("Textract") {
             return services::textract::handle_request(&ds.textract, target, &payload).await;
+        } else if target.starts_with("Transcribe.") {
+            return services::transcribe::handle_request(&ds.transcribe, target, &payload).await;
         } else if target.starts_with("AWSShineFrontendService_20170701") {
             return services::translate::handle_request(&ds.translate, target, &payload).await;
         } else if target.starts_with("Comprehend_20171127") {

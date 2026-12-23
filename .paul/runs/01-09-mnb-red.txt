@@ -1,0 +1,30 @@
+FAIL StartTranscriptionJob want=200 got=404 body=
+FAIL StartTranscriptionJob want=400 got=404 body=
+FAIL StartTranscriptionJob want=200 got=404 body=
+FAIL StartTranscriptionJob want=400 got=404 body=
+FAIL GetTranscriptionJob want=200 got=404 body=
+FAIL GetTranscriptionJob want=400 got=404 body=
+FAIL ListTranscriptionJobs want=200 got=404 body=
+FAIL ListTranscriptionJobs want=200 got=404 body=
+FAIL ListTranscriptionJobs want=200 got=404 body=
+FAIL CreateVocabulary want=200 got=404 body=
+FAIL CreateVocabulary want=400 got=404 body=
+FAIL CreateVocabulary want=200 got=404 body=
+FAIL GetVocabulary want=200 got=404 body=
+FAIL GetVocabulary want=400 got=404 body=
+FAIL ListVocabularies want=200 got=404 body=
+FAIL ListVocabularies want=200 got=404 body=
+FAIL TagResource want=200 got=404 body=
+FAIL ListTagsForResource want=200 got=404 body=
+FAIL TagResource want=400 got=404 body=
+FAIL TagResource want=200 got=404 body=
+FAIL ListTagsForResource want=200 got=404 body=
+FAIL ListTagsForResource want=400 got=404 body=
+FAIL UntagResource want=200 got=404 body=
+FAIL DeleteTranscriptionJob want=200 got=404 body=
+FAIL DeleteVocabulary want=200 got=404 body=
+FAIL DeleteTranscriptionJob want=400 got=404 body=
+FAIL DeleteVocabulary want=400 got=404 body=
+FAIL NoSuchOperation want=400 got=404 body=
+
+SMOKE FAIL 28

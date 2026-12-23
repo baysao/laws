@@ -1,0 +1,21 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 1m 14s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 13 tests
+test services::s3vectors::tests::base64_tokens_roundtrip ... ok
+test services::s3vectors::tests::create_bucket_returns_arn ... ok
+test services::s3vectors::tests::duplicate_bucket_is_conflict ... ok
+test services::s3vectors::tests::put_vectors_rejects_wrong_dimension ... ok
+test services::s3vectors::tests::bucket_policy_roundtrip ... ok
+test services::s3vectors::tests::bucket_and_index_lists_paginate ... ok
+test services::s3vectors::tests::delete_bucket_with_index_is_rejected ... ok
+test services::s3vectors::tests::put_vectors_upserts_by_key ... ok
+test services::s3vectors::tests::query_rejects_unsupported_operator ... ok
+test services::s3vectors::tests::rejects_reserved_name ... ok
+test services::s3vectors::tests::query_ranks_by_cosine_distance ... ok
+test services::s3vectors::tests::query_applies_metadata_filter ... ok
+test services::s3vectors::tests::tags_apply_to_buckets_and_indexes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 108 filtered out; finished in 0.00s
+

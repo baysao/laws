@@ -11,27 +11,27 @@ about: "laws"
 See: .paul/PROJECT.md (updated 2026-12-22T14:29:50Z)
 
 **Core value:** AWS services running locally from a single Rust binary. No Docker, no Python runtime.
-**Current focus:** Project initialized — ready for planning
+**Current focus:** Phase 1 API parity — 9 of ~34 absent services ported
 
 ## Current Position
 
 Milestone: v0.1 Initial Release
 Phase: 1 of TBD (API Parity with floci) — In progress
-Plan: 01-01 through 01-07 all unified
-Status: Phase 1 in progress, 7 of ~34 absent services done; next is planning 01-08
-Last activity: 2026-12-23 — 01-07 unified: appintegrations mounted at `/appintegrations`,
-  7 unit tests, 108 total pass, 9 live probes green, must-not-break red/green saved
+Plan: 01-01 through 01-09 all unified
+Status: Phase 1 in progress, 9 of ~34 absent services done; next is planning 01-10
+Last activity: 2026-12-23 — 01-09 unified: transcribe at JSON 1.1 parity, 11 ops,
+  13 unit tests, 28/28 smoke green, red/green dispatch proof saved (DEBT-007)
 
 Progress:
-- Milestone: [██░░░░░░░░] 16%
-- Phase 1: [██░░░░░░░░] 21% (7 of ~34 services)
+- Milestone: [██░░░░░░░░] 18%
+- Phase 1: [███░░░░░░░] 26% (9 of ~34 services)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [01-01 .. 01-07 all unified; nothing in flight]
+  ✓        ✓        ✓     [01-01 .. 01-09 all unified; nothing in flight]
 ```
 
 ## Accumulated Context
@@ -60,6 +60,9 @@ PLAN ──▶ APPLY ──▶ UNIFY
   deferred to a later phase; Phase 1 only adds absent services.
 - **DEBT-001** — tagging facade cannot enumerate other services' live resources.
 - **DEBT-002** — BCM Data Exports records an execution but writes no S3 report object.
+- **DEBT-006** — WAF rule statements are stored verbatim; capacity is not counted per WCU.
+- **DEBT-007** — Transcribe persists jobs/vocabularies where floci keeps them in memory.
+- **DEBT-008** — 01-09 files (transcribe.rs, smoke script, red/green logs, PLAN/SUMMARY) uncommitted.
 
 ### Blockers/Concerns
 
@@ -73,16 +76,16 @@ PLAN ──▶ APPLY ──▶ UNIFY
   panics when a second router merges the same method+path. Every later path-routed service
   with AWS tag routes has to delegate that GET, as 01-03 does. A shared root tag router is the
   real fix; not planned yet.
-- Sibling plans 01-04..01-07 were written concurrently and share hub files
-  (`src/services/mod.rs`, `src/main.rs`). 01-04 landed on 2026-12-23; apply 01-03 after it.
-  Each later plan must re-read both hub files before editing, not trust its own snapshot.
+- Sibling plans 01-04..01-09 were written concurrently and share hub files
+  (`src/services/mod.rs`, `src/main.rs`). Each later plan must still re-read both hub
+  files before editing, not trust its own snapshot.
 
 ## Session Continuity
 
 Last session: 2026-12-23
-Stopped at: Plan 01-07 applied (appintegrations, 108 tests pass, 9 live probes green)
-Next action: Run /paul:unify .paul/phases/01-api-parity/01-07-SUMMARY.md
-Resume file: .paul/phases/01-api-parity/01-07-SUMMARY.md
+Stopped at: Plan 01-09 applied and unified (transcribe, 13 unit tests, smoke 28/28 green)
+Next action: Plan 01-10 — `.paul/phases/01-api-parity/01-10-PLAN.md`
+Resume file: .paul/phases/01-api-parity/01-09-SUMMARY.md
 
 ---
 *STATE.md — Updated after every significant action*

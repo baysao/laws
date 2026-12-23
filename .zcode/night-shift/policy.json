@@ -1,0 +1,17 @@
+{
+  "safe": [
+    "read-files",
+    "edit-files",
+    "build",
+    "test",
+    "lint",
+    "typecheck",
+    "git-commit-branch"
+  ],
+  "ask": [
+    "payment",
+    "send-message",
+    "publish",
+    "purchase"
+  ]
+}

@@ -1,0 +1,27 @@
+FAIL CreateVectorBucket want=200 got=501 body=
+FAIL CreateVectorBucket want=409 got=501 body=
+FAIL CreateVectorBucket want=200 got=501 body=
+FAIL GetVectorBucket want=200 got=501 body=
+FAIL GetVectorBucket want=404 got=501 body=
+FAIL ListVectorBuckets want=200 got=501 body=
+FAIL CreateIndex want=200 got=501 body=
+FAIL CreateIndex want=409 got=501 body=
+FAIL GetIndex want=200 got=501 body=
+FAIL ListIndexes want=200 got=501 body=
+FAIL PutVectors want=200 got=501 body=
+FAIL GetVectors want=200 got=501 body=
+FAIL ListVectors want=200 got=501 body=
+FAIL QueryVectors want=200 got=501 body=
+FAIL QueryVectors want=200 got=501 body=
+FAIL PutVectorBucketPolicy want=200 got=501 body=
+FAIL GetVectorBucketPolicy want=200 got=501 body=
+FAIL DeleteVectorBucketPolicy want=200 got=501 body=
+FAIL TagResource want=200 got=501 body=
+FAIL ListTagsForResource want=200 got=501 body=
+FAIL UntagResource want=200 got=501 body=
+FAIL DeleteVectors want=200 got=501 body=
+FAIL DeleteIndex want=200 got=501 body=
+FAIL DeleteVectorBucket want=200 got=501 body=
+FAIL DeleteVectorBucket want=200 got=501 body=
+
+SMOKE FAIL 25

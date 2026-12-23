@@ -1,5 +1,6 @@
 pub mod s3;
 pub mod s3_policy;
+pub mod s3vectors;
 pub mod sns;
 pub mod sqs;
 
@@ -180,6 +181,7 @@ pub mod swf;
 pub mod synthetics;
 pub mod textract;
 pub mod timestream;
+pub mod transcribe;
 pub mod transfer;
 pub mod translate;
 pub mod verifiedpermissions;

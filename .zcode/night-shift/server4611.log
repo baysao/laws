@@ -1,0 +1,4 @@
+[2m2026-12-23T03:06:47.920874Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m laws v1.2.0 starting on 0.0.0.0:4611
+[2m2026-12-23T03:06:47.921028Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m Region: us-east-1, Account: 000000000000
+[2m2026-12-23T03:06:47.921063Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m 184 AWS services ready
+[2m2026-12-23T03:06:47.921087Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m Dashboard: http://0.0.0.0:4611/dashboard

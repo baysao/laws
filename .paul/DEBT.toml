@@ -74,3 +74,23 @@ owner = "agent"
 trigger = "event:waf-rule-evaluation"
 check = { type = "text_present", path = "src/services/waf.rs", pattern = "fn evaluate_rules" }
 note = "01-05 stores Rules and Statements verbatim and CheckCapacity returns an estimate, so capacity numbers differ from AWS on nested and/or statements and no request is ever matched against a rule."
+
+[[debt]]
+id = "DEBT-007"
+title = "Align Transcribe job and vocabulary persistence with floci's in-memory store"
+kind = "tech"
+origin = "01-09 boundaries"
+owner = "agent"
+trigger = "event:transcribe-store-persistence"
+check = { type = "text_absent", path = "src/services/transcribe.rs", pattern = "use crate::persistence::PersistedDashMap;" }
+note = "floci keeps Transcribe jobs and vocabularies in memory only, so a restart clears them. 01-09 persists both in PersistedDashMap to match the repo idiom; the API looks the same, but a restart leaves jobs and vocabularies that AWS would not have after a floci restart."
+
+[[debt]]
+id = "DEBT-008"
+title = "Commit the 01-09 transcribe work: source, smoke script, red/green logs, PLAN and SUMMARY"
+kind = "artifact"
+origin = "01-09 unify"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git ls-files --error-unmatch src/services/transcribe.rs .paul/phases/01-api-parity/01-09-SUMMARY.md .paul/runs/01-09-mnb-red.txt .paul/runs/01-09-mnb-green.txt .paul/runs/smoke_transcribe.ps1", expect = "src/services/transcribe.rs" }
+note = "UNIFIED != LANDED: auto_commit is false, so 01-09 closed with src/services/transcribe.rs, src/services/mod.rs, src/main.rs, the PLAN/SUMMARY, the smoke script and both red/green logs untracked or modified. Commit them before 01-10 builds on the hub files."

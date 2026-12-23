@@ -1,0 +1,30 @@
+PASS StartTranscriptionJob 200
+PASS StartTranscriptionJob 400
+PASS StartTranscriptionJob 200
+PASS StartTranscriptionJob 400
+PASS GetTranscriptionJob 200
+PASS GetTranscriptionJob 400
+PASS ListTranscriptionJobs 200
+PASS ListTranscriptionJobs 200
+PASS ListTranscriptionJobs 200
+PASS CreateVocabulary 200
+PASS CreateVocabulary 400
+PASS CreateVocabulary 200
+PASS GetVocabulary 200
+PASS GetVocabulary 400
+PASS ListVocabularies 200
+PASS ListVocabularies 200
+PASS TagResource 200
+PASS ListTagsForResource 200
+PASS TagResource 400
+PASS TagResource 200
+PASS ListTagsForResource 200
+PASS ListTagsForResource 400
+PASS UntagResource 200
+PASS DeleteTranscriptionJob 200
+PASS DeleteVocabulary 200
+PASS DeleteTranscriptionJob 400
+PASS DeleteVocabulary 400
+PASS NoSuchOperation 400
+
+SMOKE PASS

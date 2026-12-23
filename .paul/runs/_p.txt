@@ -1,0 +1,40 @@
+8://! the persistence layer decoupled from individual service structs.
+18:pub struct SqliteStore {
+24:/// Table names come from code, not user input, but this API is `pub` and the
+28:fn quoted_table(table: &str) -> Result<String, String> {
+43:    pub fn open(path: &str) -> Result<Self, String> {
+62:    pub fn reset(path: &str) -> Result<(), String> {
+80:    pub fn ensure_table(&self, table: &str) -> Result<(), String> {
+99:    pub fn put(&self, table: &str, key: &str, data: &str) -> Result<(), String> {
+112:    pub fn get(&self, table: &str, key: &str) -> Result<Option<String>, String> {
+132:    pub fn delete(&self, table: &str, key: &str) -> Result<(), String> {
+142:    pub fn delete_all(&self, table: &str) -> Result<(), String> {
+152:    pub fn list(&self, table: &str) -> Result<Vec<(String, String)>, String> {
+178:/// When constructed without a `SqliteStore` (i.e. `--persist` is off), it
+181:/// construction.
+186:pub struct PersistedDashMap<V: Clone + Send + Sync + 'static> {
+193:    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+194:        f.debug_struct("PersistedDashMap")
+202:    fn default() -> Self {
+217:    pub fn new(table: &str, db: &Option<Arc<SqliteStore>>) -> Self {
+225:    pub fn with_persistence(table: &str, db: Arc<SqliteStore>) -> Self {
+244:    pub fn insert(&self, key: String, value: V)
+257:    pub fn remove(&self, key: &str) -> Option<(String, V)> {
+264:    pub fn get(&self, key: &str) -> Option<dashmap::mapref::one::Ref<'_, String, V>> {
+268:    pub fn get_mut(&self, key: &str) -> Option<dashmap::mapref::one::RefMut<'_, String, V>> {
+272:    pub fn contains_key(&self, key: &str) -> bool {
+276:    pub fn iter(&self) -> dashmap::iter::Iter<'_, String, V> {
+280:    pub fn len(&self) -> usize {
+284:    pub fn is_empty(&self) -> bool {
+288:    pub fn clear(&self)
+298:    pub fn entry(&self, key: String) -> dashmap::Entry<'_, String, V> {
+302:    pub fn iter_mut(&self) -> dashmap::iter::IterMut<'_, String, V> {
+307:    pub fn retain(&self, f: impl FnMut(&String, &mut V) -> bool)
+326:pub fn take_turn(turn: &std::sync::Mutex<()>) -> std::sync::MutexGuard<'_, ()> {
+334:    fn temp_db() -> (SqliteStore, tempfile::TempDir) {
+342:    fn rejects_malicious_table_names() {
+382:    fn accepts_identifier_table_names() {
+391:    fn put_get_delete() {
+403:    fn list_returns_all() {
+414:    fn upsert_overwrites() {
+423:    fn reset_wipes_database() {

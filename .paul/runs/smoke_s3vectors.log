@@ -1,0 +1,27 @@
+PASS CreateVectorBucket 200
+PASS CreateVectorBucket 409
+PASS CreateVectorBucket 200
+PASS GetVectorBucket 200
+PASS GetVectorBucket 404
+PASS ListVectorBuckets 200
+PASS CreateIndex 200
+PASS CreateIndex 409
+PASS GetIndex 200
+PASS ListIndexes 200
+PASS PutVectors 200
+PASS GetVectors 200
+PASS ListVectors 200
+PASS QueryVectors 200
+PASS QueryVectors 200
+PASS PutVectorBucketPolicy 200
+PASS GetVectorBucketPolicy 200
+PASS DeleteVectorBucketPolicy 200
+PASS TagResource 200
+PASS ListTagsForResource 200
+PASS UntagResource 200
+PASS DeleteVectors 200
+PASS DeleteIndex 200
+PASS DeleteVectorBucket 200
+PASS DeleteVectorBucket 200
+
+SMOKE PASS

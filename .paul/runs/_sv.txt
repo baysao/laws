@@ -1,0 +1,95 @@
+37:pub struct VectorBucket {
+38:    pub name: String,
+39:    pub arn: String,
+40:    pub creation_time: f64,
+41:    pub tags: Tags,
+42:    pub policy: Option<String>,
+46:pub struct VectorIndex {
+47:    pub bucket_name: String,
+48:    pub name: String,
+49:    pub arn: String,
+50:    pub creation_time: f64,
+51:    pub data_type: String,
+52:    pub dimension: usize,
+53:    pub distance_metric: String,
+54:    pub non_filterable_metadata_keys: Vec<String>,
+55:    pub tags: Tags,
+59:pub struct StoredVector {
+60:    pub key: String,
+61:    pub data: Vec<f32>,
+62:    pub metadata: Map<String, Value>,
+66:pub struct S3VectorsState {
+67:    pub buckets: PersistedDashMap<VectorBucket>,
+68:    pub indexes: PersistedDashMap<VectorIndex>,
+70:    pub vectors: PersistedDashMap<Vec<StoredVector>>,
+74:    pub fn new(db: &Option<Arc<SqliteStore>>) -> Self {
+91:pub fn router(state: Arc<S3VectorsState>) -> axum::Router {
+122:fn now() -> f64 {
+129:fn validation(message: impl Into<String>) -> LawsError {
+137:fn not_found(code: &'static str, message: &str) -> LawsError {
+145:fn already_exists(code: &'static str, message: &str) -> LawsError {
+153:fn parse(body: &Bytes) -> Result<Value, LawsError> {
+157:fn str_field(value: &Value, name: &str) -> Option<String> {
+163:fn validate_name(name: &str, kind: &str) -> Result<(), LawsError> {
+194:fn validate_tags(tags: &Tags) -> Result<(), LawsError> {
+217:fn bucket_arn(name: &str) -> String {
+226:fn index_arn(bucket_arn: &str, name: &str) -> String {
+232:fn resolve_bucket(state: &S3VectorsState, body: &Value) -> Result<VectorBucket, LawsError> {
+258:fn resolve_index(
+282:fn vector_key(bucket: &str, index: &str) -> String {
+286:fn load_vectors(state: &S3VectorsState, bucket: &str, index: &str) -> Vec<StoredVector> {
+294:fn store_vectors(
+304:fn decode_token(token: &str) -> Result<usize, LawsError> {
+317:fn encode_token(offset: usize) -> String {
+323:fn base64_encode(input: &[u8]) -> String {
+349:fn base64_decode(input: &str) -> Option<Vec<u8>> {
+350:    fn value(c: u8) -> Option<u8> {
+378:fn paginate<T: Clone>(items: &[T], body: &Value) -> Result<(Vec<T>, Option<String>), LawsError> {
+429:    fn matches(&self, metadata: &Map<String, Value>) -> bool {
+470:fn value_matches(actual: &Value, expected: &Value) -> bool {
+477:fn scalar_matches(actual: &Value, expected: &Value) -> bool {
+488:fn compile_filter(filter: &Value) -> Result<Node, LawsError> {
+528:fn compile_field(field: &str, predicate: &Value) -> Result<Node, LawsError> {
+567:fn compile_scalar(op: &str, operand: &Value) -> Result<Value, LawsError> {
+576:fn compile_number(op: &str, operand: &Value) -> Result<f64, LawsError> {
+582:fn compile_list(op: &str, operand: &Value) -> Result<Vec<Value>, LawsError> {
+603:fn distance(metric: &str, a: &[f32], b: &[f32]) -> f64 {
+634:fn create_vector_bucket(state: &S3VectorsState, body: Value) -> Reply {
+662:fn get_vector_bucket(state: &S3VectorsState, body: Value) -> Reply {
+675:fn list_vector_buckets(state: &S3VectorsState, body: Value) -> Reply {
+703:fn delete_vector_bucket(state: &S3VectorsState, body: Value) -> Reply {
+719:fn put_vector_bucket_policy(state: &S3VectorsState, body: Value) -> Reply {
+735:fn get_vector_bucket_policy(state: &S3VectorsState, body: Value) -> Reply {
+747:fn delete_vector_bucket_policy(state: &S3VectorsState, body: Value) -> Reply {
+759:fn create_index(state: &S3VectorsState, body: Value) -> Reply {
+832:fn get_index(state: &S3VectorsState, body: Value) -> Reply {
+852:fn list_indexes(state: &S3VectorsState, body: Value) -> Reply {
+884:fn delete_index(state: &S3VectorsState, body: Value) -> Reply {
+896:fn parse_vector(value: &Value) -> Result<(String, Vec<f32>, Map<String, Value>), LawsError> {
+920:fn put_vectors(state: &S3VectorsState, body: Value) -> Reply {
+963:fn get_vectors(state: &S3VectorsState, body: Value) -> Reply {
+1003:fn list_vectors(state: &S3VectorsState, body: Value) -> Reply {
+1037:fn delete_vectors(state: &S3VectorsState, body: Value) -> Reply {
+1059:fn query_vectors(state: &S3VectorsState, body: Value) -> Reply {
+1135:fn resolve_tag_target(
+1168:fn tag_resource(state: &S3VectorsState, body: Value) -> Reply {
+1206:fn untag_resource(state: &S3VectorsState, body: Value) -> Reply {
+1239:fn list_tags_for_resource(state: &S3VectorsState, body: Value) -> Reply {
+1254:    ($name:ident, $fn:ident) => {
+1255:        async fn $name(State(state): App, body: Bytes) -> Response {
+1256:            match parse(&body).and_then(|value| $fn(&state, value)) {
+1288:    fn state() -> Arc<S3VectorsState> {
+1292:    fn bucket_ready(state: &S3VectorsState) {
+1307:    fn create_bucket_returns_arn() {
+1316:    fn duplicate_bucket_is_conflict() {
+1324:    fn rejects_reserved_name() {
+1332:    fn bucket_and_index_lists_paginate() {
+1348:    fn delete_bucket_with_index_is_rejected() {
+1361:    fn put_vectors_upserts_by_key() {
+1380:    fn put_vectors_rejects_wrong_dimension() {
+1396:    fn query_ranks_by_cosine_distance() {
+1436:    fn query_applies_metadata_filter() {
+1486:    fn query_rejects_unsupported_operator() {
+1503:    fn bucket_policy_roundtrip() {
+1520:    fn tags_apply_to_buckets_and_indexes() {
+1548:    fn base64_tokens_roundtrip() {
