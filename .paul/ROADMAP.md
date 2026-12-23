@@ -20,7 +20,7 @@ Phases: 0 of TBD complete
 
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
-| 1 | API Parity with floci | 1 of TBD complete, 1 created | In progress | - |
+| 1 | API Parity with floci | 2 of TBD complete, 5 created | In progress | - |
 
 ## Phase Details
 

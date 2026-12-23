@@ -1,0 +1,25 @@
+{
+  "Export": {
+    "Name": "smoke",
+    "DataQuery": {
+      "QueryStatement": "SELECT * FROM COST_AND_USAGE_REPORT",
+      "TableConfigurations": {}
+    },
+    "DestinationConfigurations": {
+      "S3Destination": {
+        "S3Bucket": "smoke-bucket",
+        "S3Prefix": "cur",
+        "S3Region": "us-east-1",
+        "S3OutputConfigurations": {
+          "OutputType": "CUSTOM",
+          "Format": "PARQUET",
+          "Compression": "PARQUET",
+          "Overwrite": "OVERWRITE_REPORT"
+        }
+      }
+    },
+    "RefreshCadence": {
+      "Frequency": "SYNCHRONOUS"
+    }
+  }
+}

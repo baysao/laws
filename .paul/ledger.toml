@@ -25,3 +25,29 @@ action = "apply"
 phase = 1
 plan = "01-02"
 at = "2026-12-23T07:10:00Z"
+
+[[entry]]
+action = "unify"
+phase = 1
+plan = "01-02"
+at = "2026-12-23T07:20:00Z"
+result = "verified"
+
+[[entry]]
+action = "plan"
+phase = 1
+plan = "01-04"
+at = "2026-12-23T02:10:00Z"
+
+[[entry]]
+action = "apply"
+phase = 1
+plan = "01-04"
+at = "2026-12-23T02:35:00Z"
+
+[[entry]]
+action = "unify"
+phase = 1
+plan = "01-04"
+at = "2026-12-23T02:44:00Z"
+result = "verified"

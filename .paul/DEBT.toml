@@ -18,3 +18,13 @@ owner = "agent"
 trigger = "event:cross-service-resource-registry"
 check = { type = "text_present", path = "src/services/mod.rs", pattern = "fn resources" }
 note = "floci merges provider resources in ResourceGroupsTaggingService.visibleEntries. laws has no registry, so 01-02 returns only ARNs written through TagResources."
+
+[[debt]]
+id = "DEBT-002"
+title = "Emit a real CUR report object into the export's S3 destination on create/update"
+kind = "tech"
+origin = "01-04 boundaries"
+owner = "agent"
+trigger = "event:s3-write-from-service-layer"
+check = { type = "text_present", path = "src/services/bcmdataexports.rs", pattern = "s3_state" }
+note = "floci's CurEmissionScheduler writes a real report file into the target bucket. 01-04 records one DELIVERY_SUCCESS execution row instead, so reading the target S3 key after CreateExport returns NoSuchKey."

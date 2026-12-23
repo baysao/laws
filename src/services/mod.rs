@@ -23,6 +23,7 @@ pub mod auditmanager;
 pub mod autoscaling;
 pub mod backup;
 pub mod batch;
+pub mod bcmdataexports;
 pub mod bedrock;
 pub mod braket;
 pub mod budgets;

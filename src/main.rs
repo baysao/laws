@@ -104,6 +104,7 @@ struct DispatchState {
     appstream: Arc<services::appstream::AppStreamState>,
     application_autoscaling: Arc<services::application_autoscaling::ApplicationAutoscalingState>,
     budgets: Arc<services::budgets::BudgetsState>,
+    bcm_data_exports: Arc<services::bcmdataexports::BcmDataExportsState>,
     chatbot: Arc<services::chatbot::ChatbotState>,
     cloud9: Arc<services::cloud9::Cloud9State>,
     cloudcontrol: Arc<services::cloudcontrol::CloudControlState>,
@@ -441,6 +442,7 @@ fn build_router(
             services::application_autoscaling::ApplicationAutoscalingState::new(&_db),
         ),
         budgets: Arc::new(services::budgets::BudgetsState::new(&_db)),
+        bcm_data_exports: Arc::new(services::bcmdataexports::BcmDataExportsState::new(&_db)),
         chatbot: Arc::new(services::chatbot::ChatbotState::new(&_db)),
         cloud9: Arc::new(services::cloud9::Cloud9State::default()),
         cloudcontrol: Arc::new(services::cloudcontrol::CloudControlState::new(&_db)),
@@ -826,6 +828,9 @@ async fn dispatch_handler(
             .await;
         } else if target.starts_with("AWSBudgetServiceGateway") {
             return services::budgets::handle_request(&ds.budgets, target, &payload).await;
+        } else if target.starts_with("AWSBillingAndCostManagementDataExports") {
+            return services::bcmdataexports::handle_request(&ds.bcm_data_exports, target, &payload)
+                .await;
         } else if target.starts_with("WheatleyOrchestration_20171011") {
             return services::chatbot::handle_request(&ds.chatbot, target, &payload).await;
         } else if target.starts_with("AWSCloud9WorkspaceManagementService") {

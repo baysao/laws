@@ -17,20 +17,21 @@ See: .paul/PROJECT.md (updated 2026-12-22T14:29:50Z)
 
 Milestone: v0.1 Initial Release
 Phase: 1 of TBD (API Parity with floci) — In progress
-Plan: 01-02 applied (resourcegroupstagging)
-Status: APPLY complete, ready for UNIFY
-Last activity: 2026-12-23 — 01-02 applied; 6 tests pass, live matrix green
+Plan: 01-04 unified (bcmdataexports); 01-03 created, awaiting approval
+Status: 01-04 verified and recorded, next is APPLY on 01-03
+Last activity: 2026-12-23 — 01-04 applied + unified: bcmdataexports wired at control-plane
+  parity, 77 tests pass, all 7 ops proven over live HTTP
 
 Progress:
 - Milestone: [██░░░░░░░░] 15%
-- Phase 1: [█░░░░░░░░░] 6% (2 of ~34 services)
+- Phase 1: [█░░░░░░░░░] 9% (3 of ~34 services)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ○     [01-02 applied, awaiting UNIFY]
+  ✓        ✓        ○     [01-04 applied + unified; 01-03..01-07 approved]
 ```
 
 ## Accumulated Context
@@ -58,6 +59,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Deepening `src/services/macie.rs` and `src/services/inspector.rs` to floci's depth —
   deferred to a later phase; Phase 1 only adds absent services.
 - **DEBT-001** — tagging facade cannot enumerate other services' live resources.
+- **DEBT-002** — BCM Data Exports records an execution but writes no S3 report object.
 
 ### Blockers/Concerns
 
@@ -67,13 +69,20 @@ PLAN ──▶ APPLY ──▶ UNIFY
   dispatch arm. That needs a live request; no harness exists for it yet.
 - `resourcegroupstagging` is a cross-service facade; `src/services/mod.rs` may need a new
   resource-enumeration hook before it can be implemented.
+- `backup` owns the root `GET|POST /tags/{arn}` (`src/services/backup.rs:120-123`) and axum
+  panics when a second router merges the same method+path. Every later path-routed service
+  with AWS tag routes has to delegate that GET, as 01-03 does. A shared root tag router is the
+  real fix; not planned yet.
+- Sibling plans 01-04..01-07 were written concurrently and share hub files
+  (`src/services/mod.rs`, `src/main.rs`). 01-04 landed on 2026-12-23; apply 01-03 after it.
+  Each later plan must re-read both hub files before editing, not trust its own snapshot.
 
 ## Session Continuity
 
 Last session: 2026-12-23
-Stopped at: Plan 01-02 applied (resourcegroupstagging, 6 tests pass, live matrix green)
-Next action: Run /paul:unify .paul/phases/01-api-parity/01-02-PLAN.md
-Resume file: .paul/phases/01-api-parity/01-02-SUMMARY.md
+Stopped at: Plan 01-04 unified (bcmdataexports, 77 tests pass, live matrix green)
+Next action: Run /paul:apply .paul/phases/01-api-parity/01-03-PLAN.md
+Resume file: .paul/phases/01-api-parity/01-04-SUMMARY.md
 
 ---
 *STATE.md — Updated after every significant action*
