@@ -6,7 +6,9 @@
 //! region (`us-east-1`) rather than the region the request names. Nested rule
 //! structures are stored opaquely: nothing here evaluates traffic.
 //!
-//! The 15 association, logging and permission-policy operations are 01-06.
+//! Association, logging-configuration and permission-policy operations are
+//! stored as opaque documents too: nothing here delivers logs or enforces a
+//! sharing policy.
 
 use axum::response::{IntoResponse, Response};
 use http::StatusCode;
@@ -149,6 +151,22 @@ pub struct RuleGroup {
     pub lock_token: String,
 }
 
+/// A web ACL protecting one resource, keyed by the resource's ARN so a second
+/// associate for the same resource replaces the first.
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct Association {
+    pub resource_arn: String,
+    pub web_acl_arn: String,
+}
+
+/// A web ACL's logging configuration. The document is stored and returned
+/// verbatim; no log record is ever delivered.
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct LoggingConfig {
+    pub resource_arn: String,
+    pub document: Value,
+}
+
 // ---------------------------------------------------------------------------
 // State
 // ---------------------------------------------------------------------------
@@ -159,6 +177,9 @@ pub struct WafState {
     pub ip_sets: PersistedDashMap<IpSet>,
     pub regex_pattern_sets: PersistedDashMap<RegexPatternSet>,
     pub rule_groups: PersistedDashMap<RuleGroup>,
+    pub associations: PersistedDashMap<Association>,
+    pub logging_configs: PersistedDashMap<LoggingConfig>,
+    pub permission_policies: PersistedDashMap<String>,
     pub tags: PersistedDashMap<tags::Tags>,
 }
 
@@ -169,6 +190,9 @@ impl WafState {
             ip_sets: PersistedDashMap::new("waf_ip_sets", db),
             regex_pattern_sets: PersistedDashMap::new("waf_regex_pattern_sets", db),
             rule_groups: PersistedDashMap::new("waf_rule_groups", db),
+            associations: PersistedDashMap::new("waf_associations", db),
+            logging_configs: PersistedDashMap::new("waf_logging_configs", db),
+            permission_policies: PersistedDashMap::new("waf_permission_policies", db),
             tags: PersistedDashMap::new("waf_tags", db),
         }
     }
@@ -231,6 +255,20 @@ fn dispatch(state: &WafState, action: &str, payload: &Value) -> WafResult {
         "UpdateRuleGroup" => update_rule_group(state, payload),
         "DeleteRuleGroup" => delete_rule_group(state, payload),
         "ListRuleGroups" => list_rule_groups(state, payload),
+        // Association
+        "AssociateWebACL" => associate_web_acl(state, payload),
+        "DisassociateWebACL" => disassociate_web_acl(state, payload),
+        "GetWebACLForResource" => get_web_acl_for_resource(state, payload),
+        "ListResourcesForWebACL" => list_resources_for_web_acl(state, payload),
+        // Logging configuration
+        "PutLoggingConfiguration" => put_logging_configuration(state, payload),
+        "GetLoggingConfiguration" => get_logging_configuration(state, payload),
+        "DeleteLoggingConfiguration" => delete_logging_configuration(state, payload),
+        "ListLoggingConfigurations" => list_logging_configurations(state, payload),
+        // Permission policy
+        "PutPermissionPolicy" => put_permission_policy(state, payload),
+        "GetPermissionPolicy" => get_permission_policy(state, payload),
+        "DeletePermissionPolicy" => delete_permission_policy(state, payload),
         // Capacity and tags
         "CheckCapacity" => check_capacity(payload),
         "TagResource" => tag_resource(state, payload),
@@ -553,6 +591,30 @@ fn locate(state: &WafState, arn: &str) -> Option<String> {
         })
 }
 
+/// The web ACL an ARN names, or nothing when the ARN belongs to another family,
+/// another region, or no stored resource at all.
+fn web_acl_by_arn(state: &WafState, arn: &str) -> Option<WebAcl> {
+    state
+        .web_acls
+        .iter()
+        .find(|e| e.value().arn == arn)
+        .map(|e| e.value().clone())
+}
+
+fn rule_group_by_arn(state: &WafState, arn: &str) -> Option<RuleGroup> {
+    state
+        .rule_groups
+        .iter()
+        .find(|e| e.value().arn == arn)
+        .map(|e| e.value().clone())
+}
+
+/// The ARN's resource segment: `regional/webacl/name/id` in
+/// `arn:aws:wafv2:us-east-1:123:regional/webacl/name/id`.
+fn arn_path(arn: &str) -> &str {
+    arn.splitn(6, ':').nth(5).unwrap_or("")
+}
+
 /// The summary node every Create answers with. `Description` is omitted when
 /// absent, matching the reference: an empty string is not the same as no
 /// description.
@@ -645,7 +707,18 @@ fn update_web_acl(state: &WafState, payload: &Value) -> WafResult {
 fn delete_web_acl(state: &WafState, payload: &Value) -> WafResult {
     let (key, acl) = require_resource(&state.web_acls, payload)?;
     check_lock(&acl.lock_token, text(payload, "LockToken"))?;
-    // No association guard: 01-06 wires the store it reads (AC-6).
+    // A load balancer still pointing at this web ACL would fail to resolve one
+    // after the delete, so the reference is refused until it is disassociated.
+    let associated = state
+        .associations
+        .iter()
+        .any(|e| e.value().web_acl_arn == acl.arn);
+    if associated {
+        return Err(WafError::new(
+            "WAFAssociatedItemException",
+            "AWS WAF couldn't perform the operation because your resource is associated with one or more web requests sources.",
+        ));
+    }
     state.web_acls.remove(&key);
     state.tags.remove(&acl.arn);
     Ok(json!({}))
@@ -984,6 +1057,175 @@ fn list_rule_groups(state: &WafState, payload: &Value) -> WafResult {
         .map(|group| summary(&group.name, &group.id, &group.description, &group.lock_token, &group.arn))
         .collect();
     list_page(payload, "RuleGroups", items)
+}
+
+// ---------------------------------------------------------------------------
+// Association
+// ---------------------------------------------------------------------------
+
+fn associate_web_acl(state: &WafState, payload: &Value) -> WafResult {
+    let web_acl_arn = text(payload, "WebACLArn").unwrap_or_default();
+    if web_acl_by_arn(state, &web_acl_arn).is_none() {
+        return Err(WafError::nonexistent_item());
+    }
+    let resource_arn = text(payload, "ResourceArn").unwrap_or_default();
+    state.associations.insert(
+        resource_arn.clone(),
+        Association {
+            resource_arn,
+            web_acl_arn,
+        },
+    );
+    Ok(json!({}))
+}
+
+fn disassociate_web_acl(state: &WafState, payload: &Value) -> WafResult {
+    if let Some(resource_arn) = text(payload, "ResourceArn") {
+        state.associations.remove(&resource_arn);
+    }
+    Ok(json!({}))
+}
+
+/// Answers `{}` when nothing is associated, never an error: a caller that reads
+/// back an association it has not made yet must not fail.
+fn get_web_acl_for_resource(state: &WafState, payload: &Value) -> WafResult {
+    let resource_arn = text(payload, "ResourceArn").unwrap_or_default();
+    let acl = state
+        .associations
+        .get(&resource_arn)
+        .and_then(|entry| web_acl_by_arn(state, &entry.value().web_acl_arn));
+    Ok(match acl {
+        Some(acl) => json!({ "WebACL": web_acl_node(&acl) }),
+        None => json!({}),
+    })
+}
+
+fn list_resources_for_web_acl(state: &WafState, payload: &Value) -> WafResult {
+    let web_acl_arn = text(payload, "WebACLArn").unwrap_or_default();
+    if web_acl_by_arn(state, &web_acl_arn).is_none() {
+        return Ok(json!({ "ResourceArns": [] }));
+    }
+    let mut resources: Vec<String> = state
+        .associations
+        .iter()
+        .filter(|e| e.value().web_acl_arn == web_acl_arn)
+        .map(|e| e.value().resource_arn.clone())
+        .collect();
+    resources.sort();
+    Ok(json!({ "ResourceArns": resources }))
+}
+
+// ---------------------------------------------------------------------------
+// Logging configuration
+// ---------------------------------------------------------------------------
+
+fn put_logging_configuration(state: &WafState, payload: &Value) -> WafResult {
+    let document = raw(payload, "LoggingConfiguration");
+    let resource_arn = match document["ResourceArn"].as_str() {
+        Some(arn) => arn.to_string(),
+        None => {
+            return Err(WafError::new(
+                "WAFInvalidParameterException",
+                "ResourceArn is required.",
+            ))
+        }
+    };
+    if web_acl_by_arn(state, &resource_arn).is_none() {
+        return Err(WafError::nonexistent_item());
+    }
+    state.logging_configs.insert(
+        resource_arn.clone(),
+        LoggingConfig {
+            resource_arn,
+            document: document.clone(),
+        },
+    );
+    Ok(json!({ "LoggingConfiguration": document }))
+}
+
+fn get_logging_configuration(state: &WafState, payload: &Value) -> WafResult {
+    let resource_arn = text(payload, "ResourceArn").unwrap_or_default();
+    let stored = state
+        .logging_configs
+        .get(&resource_arn)
+        .map(|entry| entry.value().document.clone())
+        .ok_or_else(|| {
+            WafError::new(
+                "WAFNonexistentItemException",
+                format!("No logging configuration for: {resource_arn}"),
+            )
+        })?;
+    Ok(json!({ "LoggingConfiguration": stored }))
+}
+
+fn delete_logging_configuration(state: &WafState, payload: &Value) -> WafResult {
+    if let Some(resource_arn) = text(payload, "ResourceArn") {
+        state.logging_configs.remove(&resource_arn);
+    }
+    Ok(json!({}))
+}
+
+/// Logging configurations of one scope. A `CLOUDFRONT` listing reads only the
+/// web ACLs whose ARN path starts `global/`, a `REGIONAL` one only `regional/`,
+/// because both families store logs in one table.
+fn list_logging_configurations(state: &WafState, payload: &Value) -> WafResult {
+    let scope = require_scope(payload)?;
+    let prefix = if scope == "CLOUDFRONT" {
+        "global/"
+    } else {
+        "regional/"
+    };
+    let mut configs: Vec<Value> = state
+        .logging_configs
+        .iter()
+        .filter(|e| arn_path(&e.value().resource_arn).starts_with(prefix))
+        .map(|e| e.value().document.clone())
+        .collect();
+    configs.sort_by(|a, b| {
+        a["ResourceArn"]
+            .as_str()
+            .unwrap_or("")
+            .cmp(b["ResourceArn"].as_str().unwrap_or(""))
+    });
+    list_page(payload, "LoggingConfigurations", configs)
+}
+
+// ---------------------------------------------------------------------------
+// Permission policy
+// ---------------------------------------------------------------------------
+
+/// A permission policy shares a rule group across accounts; a web ACL ARN is
+/// refused because AWS never allows one to carry a policy.
+fn put_permission_policy(state: &WafState, payload: &Value) -> WafResult {
+    let resource_arn = text(payload, "ResourceArn").unwrap_or_default();
+    if rule_group_by_arn(state, &resource_arn).is_none() {
+        return Err(WafError::nonexistent_item());
+    }
+    let policy = text(payload, "Policy").unwrap_or_default();
+    state.permission_policies.insert(resource_arn, policy);
+    Ok(json!({}))
+}
+
+fn get_permission_policy(state: &WafState, payload: &Value) -> WafResult {
+    let resource_arn = text(payload, "ResourceArn").unwrap_or_default();
+    let policy = state
+        .permission_policies
+        .get(&resource_arn)
+        .map(|entry| entry.value().clone())
+        .ok_or_else(|| {
+            WafError::new(
+                "WAFNonexistentItemException",
+                format!("No policy for: {resource_arn}"),
+            )
+        })?;
+    Ok(json!({ "Policy": policy }))
+}
+
+fn delete_permission_policy(state: &WafState, payload: &Value) -> WafResult {
+    if let Some(resource_arn) = text(payload, "ResourceArn") {
+        state.permission_policies.remove(&resource_arn);
+    }
+    Ok(json!({}))
 }
 
 // ---------------------------------------------------------------------------
@@ -1538,5 +1780,316 @@ mod tests {
         .unwrap();
         let listed = dispatch(&state, "ListTagsForResource", &json!({ "ResourceARN": arn })).unwrap();
         assert_eq!(tag_keys(&listed), ["env", "team"], "create-time tag kept");
+    }
+
+    const LB_ARN: &str =
+        "arn:aws:elasticloadbalancing:us-east-1:000000000000:loadbalancer/app/lb/1";
+
+    fn acl_arn(state: &WafState, name: &str) -> String {
+        let acl = create_acl(state, name);
+        acl["ARN"].as_str().unwrap().to_string()
+    }
+
+    #[test]
+    fn ac1_an_associated_web_acl_resolves_back() {
+        let state = state();
+        let arn = acl_arn(&state, "prod-acl");
+        let associated = dispatch(
+            &state,
+            "AssociateWebACL",
+            &json!({ "WebACLArn": arn, "ResourceArn": LB_ARN }),
+        )
+        .unwrap();
+        assert_eq!(associated, json!({}));
+
+        let found = dispatch(
+            &state,
+            "GetWebACLForResource",
+            &json!({ "ResourceArn": LB_ARN }),
+        )
+        .unwrap();
+        assert_eq!(found["WebACL"]["ARN"], arn.as_str());
+
+        let listed = dispatch(
+            &state,
+            "ListResourcesForWebACL",
+            &json!({ "WebACLArn": arn }),
+        )
+        .unwrap();
+        assert_eq!(listed["ResourceArns"], json!([LB_ARN]));
+
+        // An ARN that names no web ACL is refused, not silently associated.
+        assert_eq!(
+            error_code(
+                &state,
+                "AssociateWebACL",
+                &json!({
+                    "WebACLArn": "arn:aws:wafv2:us-east-1:000000000000:regional/webacl/ghost/0",
+                    "ResourceArn": LB_ARN,
+                })
+            ),
+            "WAFNonexistentItemException"
+        );
+    }
+
+    #[test]
+    fn ac2_a_second_association_replaces_the_first() {
+        let state = state();
+        let first = acl_arn(&state, "first-acl");
+        let second = acl_arn(&state, "second-acl");
+        for arn in [&first, &second] {
+            dispatch(
+                &state,
+                "AssociateWebACL",
+                &json!({ "WebACLArn": arn, "ResourceArn": LB_ARN }),
+            )
+            .unwrap();
+        }
+
+        let found = dispatch(
+            &state,
+            "GetWebACLForResource",
+            &json!({ "ResourceArn": LB_ARN }),
+        )
+        .unwrap();
+        assert_eq!(found["WebACL"]["ARN"], second.as_str());
+
+        let stale = dispatch(
+            &state,
+            "ListResourcesForWebACL",
+            &json!({ "WebACLArn": first }),
+        )
+        .unwrap();
+        assert_eq!(stale["ResourceArns"], json!([]));
+    }
+
+    #[test]
+    fn ac3_disassociation_is_idempotent_and_unknown_acls_list_empty() {
+        let state = state();
+        assert_eq!(
+            dispatch(
+                &state,
+                "DisassociateWebACL",
+                &json!({ "ResourceArn": LB_ARN })
+            )
+            .unwrap(),
+            json!({})
+        );
+        let listed = dispatch(
+            &state,
+            "ListResourcesForWebACL",
+            &json!({ "WebACLArn": "arn:aws:wafv2:us-east-1:000000000000:regional/webacl/ghost/0" }),
+        )
+        .unwrap();
+        assert_eq!(listed["ResourceArns"], json!([]));
+    }
+
+    #[test]
+    fn ac4_deleting_an_associated_web_acl_is_refused() {
+        let state = state();
+        let created = create_acl(&state, "prod-acl");
+        let arn = created["ARN"].as_str().unwrap().to_string();
+        let id = created["Id"].clone();
+        let token = created["LockToken"].as_str().unwrap().to_string();
+        dispatch(
+            &state,
+            "AssociateWebACL",
+            &json!({ "WebACLArn": arn, "ResourceArn": LB_ARN }),
+        )
+        .unwrap();
+
+        let delete = json!({ "Name": "prod-acl", "Scope": "REGIONAL", "Id": id, "LockToken": token });
+        assert_eq!(
+            error_code(&state, "DeleteWebACL", &delete),
+            "WAFAssociatedItemException"
+        );
+
+        dispatch(
+            &state,
+            "DisassociateWebACL",
+            &json!({ "ResourceArn": LB_ARN }),
+        )
+        .unwrap();
+        assert!(dispatch(&state, "DeleteWebACL", &delete).is_ok());
+    }
+
+    #[test]
+    fn ac5_a_logging_configuration_round_trips_and_is_scoped() {
+        let state = state();
+        let regional = acl_arn(&state, "prod-acl");
+        let mut cloudfront_body = acl_body("global-acl");
+        cloudfront_body["Scope"] = json!("CLOUDFRONT");
+        let global = dispatch(&state, "CreateWebACL", &cloudfront_body).unwrap()["Summary"]["ARN"]
+            .as_str()
+            .unwrap()
+            .to_string();
+
+        let config = json!({
+            "ResourceArn": regional,
+            "LogDestinationConfigs": ["arn:aws:firehose:us-east-1:000000000000:deliverystream/aws-waf-logs-x"],
+        });
+        let put = dispatch(
+            &state,
+            "PutLoggingConfiguration",
+            &json!({ "LoggingConfiguration": config }),
+        )
+        .unwrap();
+        assert_eq!(put["LoggingConfiguration"]["ResourceArn"], regional.as_str());
+
+        let got = dispatch(
+            &state,
+            "GetLoggingConfiguration",
+            &json!({ "ResourceArn": regional }),
+        )
+        .unwrap();
+        assert_eq!(got["LoggingConfiguration"], config);
+
+        let listed = dispatch(
+            &state,
+            "ListLoggingConfigurations",
+            &json!({ "Scope": "REGIONAL" }),
+        )
+        .unwrap();
+        assert_eq!(listed["LoggingConfigurations"].as_array().unwrap().len(), 1);
+        let global_list = dispatch(
+            &state,
+            "ListLoggingConfigurations",
+            &json!({ "Scope": "CLOUDFRONT" }),
+        )
+        .unwrap();
+        assert_eq!(global_list["LoggingConfigurations"], json!([]));
+
+        // A configuration with no ResourceArn is a bad parameter, not a missing item.
+        assert_eq!(
+            error_code(
+                &state,
+                "PutLoggingConfiguration",
+                &json!({ "LoggingConfiguration": { "LogDestinationConfigs": [] } })
+            ),
+            "WAFInvalidParameterException"
+        );
+        assert_eq!(
+            error_code(
+                &state,
+                "PutLoggingConfiguration",
+                &json!({ "LoggingConfiguration": { "ResourceArn": "arn:aws:wafv2:us-east-1:000000000000:regional/webacl/ghost/0" } })
+            ),
+            "WAFNonexistentItemException"
+        );
+        assert_eq!(
+            error_code(
+                &state,
+                "GetLoggingConfiguration",
+                &json!({ "ResourceArn": global })
+            ),
+            "WAFNonexistentItemException"
+        );
+        assert_eq!(
+            dispatch(
+                &state,
+                "DeleteLoggingConfiguration",
+                &json!({ "ResourceArn": global })
+            )
+            .unwrap(),
+            json!({})
+        );
+    }
+
+    #[test]
+    fn ac6_a_permission_policy_attaches_to_a_rule_group_only() {
+        let state = state();
+        let acl = acl_arn(&state, "prod-acl");
+        let group = dispatch(
+            &state,
+            "CreateRuleGroup",
+            &json!({
+                "Name": "rg",
+                "Scope": "REGIONAL",
+                "Rules": [],
+                "VisibilityConfig": { "SampledRequestsEnabled": true, "CloudWatchMetricsEnabled": true, "MetricName": "rg" },
+            }),
+        )
+        .unwrap()["Summary"]
+            .clone();
+        let group_arn = group["ARN"].as_str().unwrap().to_string();
+
+        dispatch(
+            &state,
+            "PutPermissionPolicy",
+            &json!({ "ResourceArn": group_arn, "Policy": "{\"Version\":\"2012-10-17\"}" }),
+        )
+        .unwrap();
+        let got = dispatch(
+            &state,
+            "GetPermissionPolicy",
+            &json!({ "ResourceArn": group_arn }),
+        )
+        .unwrap();
+        assert_eq!(got["Policy"], "{\"Version\":\"2012-10-17\"}");
+
+        dispatch(
+            &state,
+            "DeletePermissionPolicy",
+            &json!({ "ResourceArn": group_arn }),
+        )
+        .unwrap();
+        assert_eq!(
+            error_code(
+                &state,
+                "GetPermissionPolicy",
+                &json!({ "ResourceArn": group_arn })
+            ),
+            "WAFNonexistentItemException"
+        );
+
+        assert_eq!(
+            error_code(
+                &state,
+                "PutPermissionPolicy",
+                &json!({ "ResourceArn": acl, "Policy": "{}" })
+            ),
+            "WAFNonexistentItemException"
+        );
+    }
+
+    #[test]
+    fn ac7_the_logging_listing_paginates() {
+        let state = state();
+        for name in ["acl-a", "acl-b", "acl-c"] {
+            let arn = acl_arn(&state, name);
+            dispatch(
+                &state,
+                "PutLoggingConfiguration",
+                &json!({ "LoggingConfiguration": { "ResourceArn": arn } }),
+            )
+            .unwrap();
+        }
+
+        let first = dispatch(
+            &state,
+            "ListLoggingConfigurations",
+            &json!({ "Scope": "REGIONAL", "Limit": 2 }),
+        )
+        .unwrap();
+        assert_eq!(first["LoggingConfigurations"].as_array().unwrap().len(), 2);
+        let marker = first["NextMarker"].as_str().unwrap().to_string();
+
+        let second = dispatch(
+            &state,
+            "ListLoggingConfigurations",
+            &json!({ "Scope": "REGIONAL", "Limit": 2, "NextMarker": marker }),
+        )
+        .unwrap();
+        assert_eq!(second["LoggingConfigurations"].as_array().unwrap().len(), 1);
+        assert!(second["NextMarker"].is_null());
+
+        assert_eq!(
+            error_code(
+                &state,
+                "ListLoggingConfigurations",
+                &json!({ "Scope": "REGIONAL", "Limit": 0 })
+            ),
+            "WAFInvalidParameterException"
+        );
     }
 }
