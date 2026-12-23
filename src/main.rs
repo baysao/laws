@@ -215,6 +215,9 @@ fn build_router(
     let batch_router = services::batch::router(Arc::new(services::batch::BatchState::new(&_db)));
     let backup_router =
         services::backup::router(Arc::new(services::backup::BackupState::new(&_db)));
+    let oam_state = Arc::new(services::oam::OamState::new(&_db));
+    services::oam::publish(&oam_state);
+    let oam_router = services::oam::router(oam_state);
     let mq_router = services::mq::router(Arc::new(services::mq::MqState::new(&_db)));
     let xray_router = services::xray::router(Arc::new(services::xray::XRayState::new(&_db)));
     let appsync_router =
@@ -260,6 +263,9 @@ fn build_router(
 
     // ── REST-based services (batch 6-10) ──
     let amp_router = services::amp::router(Arc::new(services::amp::AmpState::new(&_db)));
+    let appintegrations_router = services::appintegrations::router(Arc::new(
+        services::appintegrations::AppIntegrationsState::new(&_db),
+    ));
     let apigatewayv2_router = services::apigatewayv2::router(Arc::new(
         services::apigatewayv2::ApiGatewayV2State::default(),
     ));
@@ -514,6 +520,7 @@ fn build_router(
         .merge(cloudfront_router)
         .merge(batch_router)
         .merge(backup_router)
+        .merge(oam_router)
         .merge(cloudwatch_cbor_router)
         .merge(account_router)
         .merge(mq_router)
@@ -542,6 +549,7 @@ fn build_router(
         .merge(quicksight_router)
         // Batch 6-10 REST routers
         .nest("/amp", amp_router)
+        .nest("/appintegrations", appintegrations_router)
         .merge(apigatewayv2_router)
         .merge(appmesh_router)
         .merge(auditmanager_router)
