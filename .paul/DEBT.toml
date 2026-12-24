@@ -96,3 +96,83 @@ check = { type = "command", run = "git ls-files --error-unmatch src/services/tra
 note = "UNIFIED != LANDED: auto_commit is false, so 01-09 closed with src/services/transcribe.rs, src/services/mod.rs, src/main.rs, the PLAN/SUMMARY, the smoke script and both red/green logs untracked or modified. Commit them before 01-10 builds on the hub files."
 status = "done"
 resolution = "Committed and pushed in eff095c (2026-12-23) after dropping the two oversized .paul/runs/_signer_*.txt scratch logs that made GitHub reject the push."
+
+[[debt]]
+id = "DEBT-009"
+title = "Run real signing jobs to Succeeded instead of failing every job"
+kind = "tech"
+origin = "01-10 deferrals"
+owner = "agent"
+trigger = "event:signer-real-signing-backend"
+check = { type = "text_present", path = "src/services/signer.rs", pattern = "fn sign_artifact" }
+note = "floci never signs either, so StartSigningJob records a Failed job with a statusReason and no signedObject. If anything downstream needs status Succeeded with a real signature, add the backend here and move the job to Succeeded with signedObject set."
+
+[[debt]]
+id = "DEBT-010"
+title = "Validate signing job source and destination S3 objects against the S3 store"
+kind = "tech"
+origin = "01-10 deferrals"
+owner = "agent"
+trigger = "event:signer-s3-object-validation"
+check = { type = "text_present", path = "src/services/signer.rs", pattern = "fn s3_object_exists" }
+note = "StartSigningJob stores source.s3 and destination.s3 as supplied and never checks that the source key exists or that the destination prefix is writable. floci behaves the same way; wire this when a plan needs job validation against S3 state."
+
+[[debt]]
+id = "DEBT-011"
+title = "Price workload estimate usage from bundled AWS Price List snapshots instead of the shared mock product"
+kind = "tech"
+origin = "01-11 deferrals"
+owner = "agent"
+trigger = "event:pricing-real-snapshots"
+check = { type = "text_present", path = "src/services/pricing.rs", pattern = "fn price_list_snapshot" }
+note = "floci bundles AWS Pricing snapshots so usage lines resolve against real AWS rates per serviceCode/usageType/operation. laws uses pricing::product_for's single mock product (unit Hrs, USD 0.0116, location US East (N. Virginia)), so BatchCreateWorkloadEstimateUsage always prices at that rate. Wire snapshot lookup in pricing.rs and call it from bcmpricingcalculator::resolve_price."
+
+[[debt]]
+id = "DEBT-012"
+title = "Move RunInstances instances to running so state-gated services can succeed"
+kind = "tech"
+origin = "01-15 deferrals"
+owner = "agent"
+trigger = "event:ec2-launch-reaches-running"
+check = { type = "text_present", path = "src/services/ec2.rs", pattern = "fn launch_reaches_running" }
+note = "RunInstances stores state pending and only StartInstances moves an instance to running, so any state-gated service (ec2instanceconnect SendSSHPublicKey and later services that require a running instance) fails on a freshly launched instance. floci moves the instance to running when the container comes up. Add the pending-to-running transition on launch, or a launch-delay knob defaulting to running."
+
+[[debt]]
+id = "DEBT-013"
+title = "Build the Payment Cryptography data plane with real key material and check values"
+kind = "tech"
+origin = "01-24 deferrals"
+owner = "agent"
+trigger = "event:paymentcryptography-data-plane"
+check = { type = "text_present", path = "src/services/payment_cryptography.rs", pattern = "fn encrypt_data" }
+note = "01-24 ports the control plane as metadata only: key check values are the placeholder 000000, and operations that need key material are refused. Encrypt, decrypt, MAC, PIN, card validation and cryptogram operations need real TDES/AES key material first."
+
+[[debt]]
+id = "DEBT-014"
+title = "Deliver EventBridge v2 events to subscribers"
+kind = "tech"
+origin = "01-38 deferrals"
+owner = "agent"
+trigger = "event:eventbridgev2-delivery"
+check = { type = "text_present", path = "src/services/eventbridge_v2_events.rs", pattern = "fn deliver_to_subscriber" }
+note = "01-38 stores subscribers, event sources and events but delivers nothing. floci has a delivery engine with retries, ordering and many target types; port it when a client needs events to arrive at a target."
+
+[[debt]]
+id = "DEBT-015"
+title = "Run SQL behind the Redshift Data and RDS Data APIs"
+kind = "tech"
+origin = "01-34 and 01-35 deferrals"
+owner = "agent"
+trigger = "event:sql-data-api-engine"
+check = { type = "text_present", path = "src/services/redshift_data.rs", pattern = "fn run_sql" }
+note = "laws has no SQL engine for these APIs: redshiftdata stores statements as FAILED and rdsdata answers a backend error. floci runs them against real database containers. An engine must serve both services."
+
+[[debt]]
+id = "DEBT-016"
+title = "Serve the ssooidc IAM grants (aws_iam=t, jwt-bearer, token-exchange) once ssoadmin state exists"
+kind = "tech"
+origin = "01-16 deferrals"
+owner = "agent"
+trigger = "event:ssooidc-iam-grants"
+check = { type = "text_present", path = "src/services/ssooidc.rs", pattern = "fn create_token_with_iam" }
+note = "01-16 ports the local-client OIDC path only. CreateTokenWithIAM's authorization_code for an application ARN, jwt-bearer and token-exchange grants need ssoadmin application, grant, trusted-token-issuer and access-scope state plus a JWKS fetch for signature verification, so the route answers unsupported_grant_type instead. 01-18 adds the ssoadmin plane that would make these meaningful."

@@ -20,12 +20,12 @@ name = "API Parity with floci"
 status = "in_progress"
 
 [loop]
-position = "IDLE"
+position = "PLAN"
 
 [satellite]
 groom = true
 
 [stats]
-total_plans = 9
+total_plans = 42
 total_phases = 1
-last_activity = "2026-12-23T11:58:00Z"
+last_activity = "2026-12-24T03:54:30Z"

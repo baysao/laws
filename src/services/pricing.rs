@@ -138,12 +138,11 @@ fn get_attribute_values(payload: &Value) -> Result<Response, LawsError> {
     })))
 }
 
-fn get_products(payload: &Value) -> Result<Response, LawsError> {
-    let service_code = payload["ServiceCode"]
-        .as_str()
-        .ok_or_else(|| LawsError::InvalidRequest("Missing ServiceCode".into()))?;
-
-    let product = json!({
+/// The single mock product every `GetProducts` call returns for a service.
+/// Shared with services that price usage lines (`bcmpricingcalculator`) so both
+/// read the same unit and USD rate.
+pub(crate) fn product_for(service_code: &str) -> Value {
+    json!({
         "product": {
             "productFamily": "Compute Instance",
             "attributes": {
@@ -170,7 +169,15 @@ fn get_products(payload: &Value) -> Result<Response, LawsError> {
                 }
             }
         }
-    });
+    })
+}
+
+fn get_products(payload: &Value) -> Result<Response, LawsError> {
+    let service_code = payload["ServiceCode"]
+        .as_str()
+        .ok_or_else(|| LawsError::InvalidRequest("Missing ServiceCode".into()))?;
+
+    let product = product_for(service_code);
 
     Ok(json_response(json!({
         "PriceList": [serde_json::to_string(&product).unwrap()],

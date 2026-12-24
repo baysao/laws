@@ -106,6 +106,7 @@ struct DispatchState {
     application_autoscaling: Arc<services::application_autoscaling::ApplicationAutoscalingState>,
     budgets: Arc<services::budgets::BudgetsState>,
     bcm_data_exports: Arc<services::bcmdataexports::BcmDataExportsState>,
+    bcmpricingcalculator: Arc<services::bcmpricingcalculator::BcmPricingCalculatorState>,
     chatbot: Arc<services::chatbot::ChatbotState>,
     cloud9: Arc<services::cloud9::Cloud9State>,
     cloudcontrol: Arc<services::cloudcontrol::CloudControlState>,
@@ -263,6 +264,21 @@ fn build_router(
         services::quicksight::router(Arc::new(services::quicksight::QuickSightState::new(&_db)));
     let s3vectors_router =
         services::s3vectors::router(Arc::new(services::s3vectors::S3VectorsState::new(&_db)));
+    let signer_state = Arc::new(services::signer::SignerState::new(&_db));
+    services::signer::publish(&signer_state);
+    let signer_router = services::signer::router(signer_state);
+    let controlcatalog_router = services::controlcatalog::router();
+    let kinesisvideo_router = services::kinesisvideo::router(Arc::new(
+        services::kinesisvideo::KinesisVideoState::new(&_db),
+    ));
+    let observabilityadmin_router = services::observabilityadmin::router(Arc::new(
+        services::observabilityadmin::ObservabilityAdminState::new(&_db),
+    ));
+    let ssooidc_router = services::ssooidc::router(Arc::new(services::ssooidc::SsoOidcState::new(
+        &_db,
+        &_config.host,
+        _config.port,
+    )));
 
     // ── REST-based services (batch 6-10) ──
     let amp_router = services::amp::router(Arc::new(services::amp::AmpState::new(&_db)));
@@ -453,6 +469,9 @@ fn build_router(
         ),
         budgets: Arc::new(services::budgets::BudgetsState::new(&_db)),
         bcm_data_exports: Arc::new(services::bcmdataexports::BcmDataExportsState::new(&_db)),
+        bcmpricingcalculator: Arc::new(
+            services::bcmpricingcalculator::BcmPricingCalculatorState::new(&_db),
+        ),
         chatbot: Arc::new(services::chatbot::ChatbotState::new(&_db)),
         cloud9: Arc::new(services::cloud9::Cloud9State::default()),
         cloudcontrol: Arc::new(services::cloudcontrol::CloudControlState::new(&_db)),
@@ -552,6 +571,11 @@ fn build_router(
         .merge(medialive_router)
         .merge(quicksight_router)
         .merge(s3vectors_router)
+        .merge(signer_router)
+        .merge(controlcatalog_router)
+        .merge(kinesisvideo_router)
+        .merge(observabilityadmin_router)
+        .merge(ssooidc_router)
         // Batch 6-10 REST routers
         .nest("/amp", amp_router)
         .nest("/appintegrations", appintegrations_router)
@@ -846,6 +870,13 @@ async fn dispatch_handler(
         } else if target.starts_with("AWSBillingAndCostManagementDataExports") {
             return services::bcmdataexports::handle_request(&ds.bcm_data_exports, target, &payload)
                 .await;
+        } else if target.starts_with("AWSBCMPricingCalculator") {
+            return services::bcmpricingcalculator::handle_request(
+                &ds.bcmpricingcalculator,
+                target,
+                &payload,
+            )
+            .await;
         } else if target.starts_with("WheatleyOrchestration_20171011") {
             return services::chatbot::handle_request(&ds.chatbot, target, &payload).await;
         } else if target.starts_with("AWSCloud9WorkspaceManagementService") {
@@ -969,6 +1000,8 @@ async fn dispatch_handler(
             .await;
         } else if target.starts_with("WorkMailService") {
             return services::workmail::handle_request(&ds.workmail, target, &payload).await;
+        } else if target.starts_with("AWSEC2InstanceConnectService") {
+            return services::ec2instanceconnect::handle_request(&ds.ec2, target, &payload);
         }
     }
 

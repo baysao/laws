@@ -485,6 +485,9 @@ async fn delete_selection(
 // ---------------------------------------------------------------------------
 
 async fn list_tags(State(state): App, Path(arn): Path<String>) -> Response {
+    if let Some(result) = crate::services::signer::list_tags_for(&arn) {
+        return reply(result);
+    }
     if let Some(result) =
         crate::services::oam::list_tags_for(&arn).map(|r| r.map(|tags| json!({ "Tags": tags })))
     {
@@ -495,7 +498,14 @@ async fn list_tags(State(state): App, Path(arn): Path<String>) -> Response {
 
 async fn add_tags(State(state): App, Path(arn): Path<String>, body: Bytes) -> Response {
     let _turn = crate::persistence::take_turn(&TURN);
-    reply(parse(&body).map(|body| {
+    let body = match parse(&body) {
+        Ok(body) => body,
+        Err(err) => return reply(Err(err)),
+    };
+    if let Some(result) = crate::services::signer::tag_for_arn(&arn, &body) {
+        return reply(result);
+    }
+    reply(Ok({
         tags::add(&state.tags, &arn, tags::from_map(&body["Tags"]));
         Value::Null
     }))
