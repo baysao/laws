@@ -48,6 +48,7 @@ struct DispatchState {
     rds: Arc<services::rds::RdsState>,
     elasticache: Arc<services::elasticache::ElastiCacheState>,
     redshift: Arc<services::redshift::RedshiftState>,
+    redshift_data: Arc<services::redshift_data::RedshiftDataState>,
     cognito: Arc<services::cognito::CognitoState>,
     cloudformation: Arc<services::cloudformation::CloudFormationState>,
     ecr: Arc<services::ecr::EcrState>,
@@ -82,6 +83,9 @@ struct DispatchState {
     service_catalog: Arc<services::service_catalog::ServiceCatalogState>,
     shield: Arc<services::shield::ShieldState>,
     timestream: Arc<services::timestream::TimestreamState>,
+    timestream_influxdb: Arc<services::timestream_influxdb::TimestreamInfluxDbState>,
+    kinesis_analytics: Arc<services::kinesis_analytics::KinesisAnalyticsState>,
+    dsql: Arc<services::dsql::DsqlState>,
     transfer: Arc<services::transfer::TransferState>,
     workspaces: Arc<services::workspaces::WorkSpacesState>,
     apprunner: Arc<services::apprunner::AppRunnerState>,
@@ -98,6 +102,9 @@ struct DispatchState {
     sso: Arc<services::sso::SsoState>,
     ram: Arc<services::ram::RamState>,
     storage_gateway: Arc<services::storage_gateway::StorageGatewayState>,
+    payment_cryptography: Arc<services::payment_cryptography::PaymentCryptographyState>,
+    marketplace_agreement: Arc<services::marketplace_agreement::MarketplaceAgreementState>,
+    redshift_serverless: Arc<services::redshift_serverless::RedshiftServerlessState>,
     // JSON protocol services (batch 6-10)
     accessanalyzer: Arc<services::accessanalyzer::AccessAnalyzerState>,
     acm_pca: Arc<services::acm_pca::AcmPcaState>,
@@ -211,7 +218,8 @@ fn build_router(
         services::apigateway::router(Arc::new(services::apigateway::ApiGatewayState::new(&_db)));
     let route53_router =
         services::route53::router(Arc::new(services::route53::Route53State::default()));
-    let eks_router = services::eks::router(Arc::new(services::eks::EksState::new(&_db)));
+    let eks_state = Arc::new(services::eks::EksState::new(&_db));
+    let eks_router = services::eks::router(eks_state.clone());
     let cloudfront_router =
         services::cloudfront::router(Arc::new(services::cloudfront::CloudFrontState::new(&_db)));
     let batch_router = services::batch::router(Arc::new(services::batch::BatchState::new(&_db)));
@@ -249,6 +257,20 @@ fn build_router(
         services::securityhub::router(Arc::new(services::securityhub::SecurityHubState::new(&_db)));
     let bedrock_router =
         services::bedrock::router(Arc::new(services::bedrock::BedrockState::new(&_db)));
+    let bedrock_runtime_router = services::bedrock_runtime::router();
+    let s3tables_router = services::s3tables::router(Arc::new(services::s3tables::S3TablesState::new(&_db)));
+    let marketplace_state = Arc::new(services::marketplace::MarketplaceState::new(&_db));
+    let marketplace_router = services::marketplace::router(marketplace_state.clone());
+    let bedrock_agentcore_state =
+        Arc::new(services::bedrock_agentcore::BedrockAgentCoreState::new(&_db));
+    let bedrock_agentcore_data_state = Arc::new(
+        services::bedrock_agentcore_data::BedrockAgentCoreDataState::new(
+            &_db,
+            bedrock_agentcore_state.clone(),
+        ),
+    );
+    let bedrock_agentcore_router = services::bedrock_agentcore::router(bedrock_agentcore_state)
+        .merge(services::bedrock_agentcore_data::router(bedrock_agentcore_data_state));
     let codeartifact_router = services::codeartifact::router(Arc::new(
         services::codeartifact::CodeArtifactState::new(&_db),
     ));
@@ -262,8 +284,9 @@ fn build_router(
         services::medialive::router(Arc::new(services::medialive::MediaLiveState::new(&_db)));
     let quicksight_router =
         services::quicksight::router(Arc::new(services::quicksight::QuickSightState::new(&_db)));
-    let s3vectors_router =
-        services::s3vectors::router(Arc::new(services::s3vectors::S3VectorsState::new(&_db)));
+    let s3vectors_state = Arc::new(services::s3vectors::S3VectorsState::new(&_db));
+    services::s3vectors::publish(&s3vectors_state);
+    let s3vectors_router = services::s3vectors::router(s3vectors_state);
     let signer_state = Arc::new(services::signer::SignerState::new(&_db));
     services::signer::publish(&signer_state);
     let signer_router = services::signer::router(signer_state);
@@ -274,17 +297,27 @@ fn build_router(
     let observabilityadmin_router = services::observabilityadmin::router(Arc::new(
         services::observabilityadmin::ObservabilityAdminState::new(&_db),
     ));
-    let ssooidc_router = services::ssooidc::router(Arc::new(services::ssooidc::SsoOidcState::new(
+    let ssooidc_state = Arc::new(services::ssooidc::SsoOidcState::new(
         &_db,
         &_config.host,
         _config.port,
+    ));
+    let ssooidc_router = services::ssooidc::router(ssooidc_state.clone());
+    let sso_state = Arc::new(services::sso::SsoState::new(&_db));
+    let ssoportal_router = services::ssoportal::router(Arc::new(
+        services::ssoportal::SsoPortalState::new(ssooidc_state, sso_state.clone()),
+    ));
+    let signin_router = services::signin::router(Arc::new(services::signin::SigninState::system(
+        _config.account_id.clone(),
     )));
 
     // ── REST-based services (batch 6-10) ──
     let amp_router = services::amp::router(Arc::new(services::amp::AmpState::new(&_db)));
-    let appintegrations_router = services::appintegrations::router(Arc::new(
-        services::appintegrations::AppIntegrationsState::new(&_db),
+    let appintegrations_state = Arc::new(services::appintegrations::AppIntegrationsState::new(
+        &_db,
     ));
+    services::appintegrations::publish(&appintegrations_state);
+    let appintegrations_router = services::appintegrations::router(appintegrations_state);
     let apigatewayv2_router = services::apigatewayv2::router(Arc::new(
         services::apigatewayv2::ApiGatewayV2State::default(),
     ));
@@ -407,6 +440,7 @@ fn build_router(
         rds: Arc::new(services::rds::RdsState::new(&_db)),
         elasticache: Arc::new(services::elasticache::ElastiCacheState::new(&_db)),
         redshift: Arc::new(services::redshift::RedshiftState::new(&_db)),
+        redshift_data: Arc::new(services::redshift_data::RedshiftDataState::new(&_db)),
         cognito: Arc::new(services::cognito::CognitoState::new(&_db)),
         cloudformation: Arc::new(services::cloudformation::CloudFormationState::new(&_db)),
         ecr: Arc::new(services::ecr::EcrState::new(&_db)),
@@ -443,6 +477,9 @@ fn build_router(
         service_catalog: Arc::new(services::service_catalog::ServiceCatalogState::new(&_db)),
         shield: Arc::new(services::shield::ShieldState::new(&_db)),
         timestream: Arc::new(services::timestream::TimestreamState::new(&_db)),
+        timestream_influxdb: Arc::new(services::timestream_influxdb::TimestreamInfluxDbState::new(&_db)),
+        kinesis_analytics: Arc::new(services::kinesis_analytics::KinesisAnalyticsState::new(&_db)),
+        dsql: Arc::new(services::dsql::DsqlState::new(&_db)),
         transfer: Arc::new(services::transfer::TransferState::new(&_db)),
         workspaces: Arc::new(services::workspaces::WorkSpacesState::new(&_db)),
         apprunner: Arc::new(services::apprunner::AppRunnerState::new(&_db)),
@@ -456,9 +493,17 @@ fn build_router(
         forecast: Arc::new(services::forecast::ForecastState::new(&_db)),
         personalize: Arc::new(services::personalize::PersonalizeState::new(&_db)),
         proton: Arc::new(services::proton::ProtonState::new(&_db)),
-        sso: Arc::new(services::sso::SsoState::new(&_db)),
+        sso: sso_state,
         ram: Arc::new(services::ram::RamState::new(&_db)),
         storage_gateway: Arc::new(services::storage_gateway::StorageGatewayState::new(&_db)),
+        payment_cryptography: Arc::new(services::payment_cryptography::PaymentCryptographyState::new(
+            &_db,
+        )),
+        marketplace_agreement: Arc::new(services::marketplace_agreement::MarketplaceAgreementState::new(
+            &_db,
+            marketplace_state,
+        )),
+        redshift_serverless: Arc::new(services::redshift_serverless::RedshiftServerlessState::new(&_db)),
         // JSON protocol (batch 6-10)
         accessanalyzer: Arc::new(services::accessanalyzer::AccessAnalyzerState::new(&_db)),
         acm_pca: Arc::new(services::acm_pca::AcmPcaState::new(&_db)),
@@ -520,10 +565,40 @@ fn build_router(
         lambda: lambda_state,
     };
 
+    let resourceexplorer2_state = Arc::new(
+        services::resourceexplorer2::ResourceExplorer2State::new(
+            &_db,
+            dispatch_state.resourcegroupstagging.clone(),
+        ),
+    );
+    services::resourceexplorer2::publish(&resourceexplorer2_state);
+    let resourceexplorer2_router = services::resourceexplorer2::router(resourceexplorer2_state);
     let cloudwatch_cbor_router =
         services::cloudwatch::cbor_router(dispatch_state.cloudwatch.clone());
+    let eventbridge_v2_router = services::eventbridge_v2::router(Arc::new(
+        services::eventbridge_v2::EventBridgeV2State::new(
+            &_db,
+            Some(dispatch_state.kms.clone()),
+            dispatch_state.sm.clone(),
+        ),
+    ));
+    let resourcegroups_router = services::resourcegroups::router(Arc::new(
+        services::resourcegroups::ResourceGroupsState::new(
+            &_db,
+            dispatch_state.resourcegroupstagging.clone(),
+        ),
+    ));
+    let securityadmin_router = services::securityadmin::router(Arc::new(
+        services::securityadmin::SecurityAdminState::new(&_db),
+    ));
+    let dsql_router = services::dsql::router(dispatch_state.dsql.clone());
     let account_router =
         services::account::router(Arc::new(services::account::AccountState::new(&_db)));
+    let rds_data_router =
+        services::rds_data::router(dispatch_state.rds.clone(), dispatch_state.sm.clone());
+    let emr_containers_router = services::emr_containers::router(Arc::new(
+        services::emr_containers::EmrContainersState::new(&_db, eks_state.clone()),
+    ));
 
     let dispatch_router: Router<()> = Router::<DispatchState>::new()
         .route("/", axum::routing::post(dispatch_handler))
@@ -534,7 +609,7 @@ fn build_router(
         .fallback(dispatch_handler)
         .with_state(dispatch_state);
 
-    Router::new()
+    let app = Router::new()
         // Original REST routers
         .merge(lambda_router)
         .merge(apigateway_router)
@@ -545,7 +620,9 @@ fn build_router(
         .merge(backup_router)
         .merge(oam_router)
         .merge(cloudwatch_cbor_router)
+        .merge(eventbridge_v2_router)
         .merge(account_router)
+        .merge(rds_data_router)
         .merge(mq_router)
         .merge(xray_router)
         .merge(appsync_router)
@@ -564,6 +641,7 @@ fn build_router(
         .merge(location_router)
         .merge(securityhub_router)
         .merge(bedrock_router)
+        .merge(bedrock_runtime_router)
         .merge(codeartifact_router)
         .merge(pinpoint_router)
         .merge(connect_router)
@@ -571,14 +649,25 @@ fn build_router(
         .merge(medialive_router)
         .merge(quicksight_router)
         .merge(s3vectors_router)
-        .merge(signer_router)
-        .merge(controlcatalog_router)
+        // `signed_route` moves requests onto these three prefixes.
+        .nest("/_signer", signer_router)
+        .nest("/_controlcatalog", controlcatalog_router)
+        .nest("/_resourceexplorer2", resourceexplorer2_router)
+        .nest("/_bedrock-agentcore", bedrock_agentcore_router)
+        .nest("/_s3tables", s3tables_router)
+        .nest("/_marketplace", marketplace_router)
+        .merge(emr_containers_router)
         .merge(kinesisvideo_router)
         .merge(observabilityadmin_router)
-        .merge(ssooidc_router)
+        .nest("/_sso-oidc", ssooidc_router)
+        .nest("/_dsql", dsql_router)
+        .merge(ssoportal_router)
+        .merge(signin_router)
+        .merge(resourcegroups_router)
+        .merge(securityadmin_router)
         // Batch 6-10 REST routers
         .nest("/amp", amp_router)
-        .nest("/appintegrations", appintegrations_router)
+        .merge(appintegrations_router)
         .merge(apigatewayv2_router)
         .merge(appmesh_router)
         .merge(auditmanager_router)
@@ -627,7 +716,15 @@ fn build_router(
         .nest_service("/dashboard", dashboard_ui_router())
         // Dispatch fallback + S3 catch-all
         .merge(dispatch_router)
-        .merge(s3_router)
+        .merge(s3_router);
+
+    // A layer on `app` itself would run after routing, so the rewrite wraps it.
+    Router::new()
+        .fallback_service(app)
+        .layer(axum::middleware::from_fn(protocol::signed_route::rewrite))
+        .layer(axum::middleware::from_fn(
+            services::bedrock_agentcore_data::rewrite_raw_invoke,
+        ))
         .layer(axum::middleware::from_fn_with_state(
             dashboard_state,
             dashboard::request_logger,
@@ -713,6 +810,26 @@ async fn dispatch_handler(
             return services::elasticache::handle_request(&ds.elasticache, target, &payload).await;
         } else if target.starts_with("RedshiftServiceVersion20121201") {
             return services::redshift::handle_request(&ds.redshift, target, &payload).await;
+        } else if target.starts_with("RedshiftData.") {
+            let region = crate::protocol::signed_route::credential_scope(&headers, uri.query())
+                .map(|scope| {
+                    if scope.region.is_empty() {
+                        crate::config::region().to_owned()
+                    } else {
+                        scope.region
+                    }
+                })
+                .unwrap_or_else(|| crate::config::region().to_owned());
+            return services::redshift_data::handle_request(
+                &ds.redshift_data,
+                &ds.redshift,
+                &ds.redshift_serverless,
+                &ds.sm,
+                target,
+                &payload,
+                &region,
+            )
+            .await;
         } else if target.starts_with("AWSCognitoIdentityProviderService") {
             return services::cognito::handle_request(&ds.cognito, target, &payload).await;
         } else if target.starts_with("CloudFormation_20100515") {
@@ -810,6 +927,40 @@ async fn dispatch_handler(
             return services::shield::handle_request(&ds.shield, target, &payload).await;
         } else if target.starts_with("Timestream_20181101") {
             return services::timestream::handle_request(&ds.timestream, target, &payload).await;
+        } else if target.starts_with("AmazonTimestreamInfluxDB.") {
+            let region = crate::protocol::signed_route::credential_scope(&headers, uri.query())
+                .map(|scope| {
+                    if scope.region.is_empty() {
+                        crate::config::region().to_owned()
+                    } else {
+                        scope.region
+                    }
+                })
+                .unwrap_or_else(|| crate::config::region().to_owned());
+            return services::timestream_influxdb::handle_request(
+                &ds.timestream_influxdb,
+                target,
+                &payload,
+                &region,
+            )
+            .await;
+        } else if target.starts_with("KinesisAnalytics_20180523.") {
+            let region = crate::protocol::signed_route::credential_scope(&headers, uri.query())
+                .map(|scope| {
+                    if scope.region.is_empty() {
+                        crate::config::region().to_owned()
+                    } else {
+                        scope.region
+                    }
+                })
+                .unwrap_or_else(|| crate::config::region().to_owned());
+            return services::kinesis_analytics::handle_request(
+                &ds.kinesis_analytics,
+                target,
+                &payload,
+                &region,
+            )
+            .await;
         } else if target.starts_with("TransferService") {
             return services::transfer::handle_request(&ds.transfer, target, &payload).await;
         } else if target.starts_with("WorkspacesService") {
@@ -846,6 +997,60 @@ async fn dispatch_handler(
                 &ds.storage_gateway,
                 target,
                 &payload,
+            )
+            .await;
+        } else if target.starts_with("PaymentCryptographyControlPlane") {
+            let region = crate::protocol::signed_route::credential_scope(&headers, uri.query())
+                .map(|scope| {
+                    if scope.region.is_empty() {
+                        crate::config::region().to_owned()
+                    } else {
+                        scope.region
+                    }
+                })
+                .unwrap_or_else(|| crate::config::region().to_owned());
+            return services::payment_cryptography::handle_request(
+                &ds.payment_cryptography,
+                target,
+                &payload,
+                &region,
+            )
+            .await;
+        } else if target.starts_with("RedshiftServerless.") {
+            let region = crate::protocol::signed_route::credential_scope(&headers, uri.query())
+                .map(|scope| {
+                    if scope.region.is_empty() {
+                        crate::config::region().to_owned()
+                    } else {
+                        scope.region
+                    }
+                })
+                .unwrap_or_else(|| crate::config::region().to_owned());
+            return services::redshift_serverless::handle_request(
+                &ds.redshift_serverless,
+                target,
+                &payload,
+                &region,
+            )
+            .await;
+        } else if target.starts_with("AWSMPCommerceService_v20200301")
+            || target.starts_with("AWSMPEntitlementService")
+            || target.starts_with("AWSMPMeteringService")
+        {
+            let region = crate::protocol::signed_route::credential_scope(&headers, uri.query())
+                .map(|scope| {
+                    if scope.region.is_empty() {
+                        crate::config::region().to_owned()
+                    } else {
+                        scope.region
+                    }
+                })
+                .unwrap_or_else(|| crate::config::region().to_owned());
+            return services::marketplace_agreement::handle_request(
+                &ds.marketplace_agreement,
+                target,
+                &payload,
+                &region,
             )
             .await;
         // Batch 6-10 JSON services
@@ -1385,4 +1590,254 @@ async fn resources_handler(
         serde_json::to_string(&resources).unwrap_or_default(),
     )
         .into_response()
+}
+
+#[cfg(test)]
+mod router_tests {
+    use super::*;
+    use protocol::signed_route::send;
+    use serde_json::{json, Value};
+    use std::sync::LazyLock;
+
+    fn build() -> Router {
+        build_router(&Config::parse_from(["laws"]), DashboardState::new(), None)
+    }
+
+    /// The tag hooks keep the first published state, so the tests that use them share this one.
+    pub(crate) static SHARED: LazyLock<Router> = LazyLock::new(build);
+
+    /// A router with its own S3 state.
+    fn fresh() -> Router {
+        LazyLock::force(&SHARED);
+        build()
+    }
+
+    async fn call(method: &str, path: &str, scope: &str, body: &str) -> (u16, Value) {
+        let scope = Some(scope).filter(|s| !s.is_empty());
+        let (status, text) = send(SHARED.clone(), method, path, scope, body).await;
+        (status, serde_json::from_str(&text).unwrap_or(Value::Null))
+    }
+
+    /// The status, and the S3 error code when S3 answered.
+    fn shape((status, body): (u16, String)) -> (u16, Option<String>) {
+        let code = body
+            .split_once("<Code>")
+            .and_then(|(_, rest)| rest.split_once("</Code>"))
+            .map(|(code, _)| code.to_string());
+        (status, code)
+    }
+
+    #[tokio::test]
+    async fn contested_paths_follow_the_signature() {
+        let app = fresh();
+        // The last column: does an unsigned or foreign-signed request reach the service too?
+        let rows = [
+            ("POST", "/groups", "resource-groups", false),
+            ("POST", "/groups-list", "resource-groups", false),
+            ("POST", "/get-group", "resource-groups", false),
+            ("POST", "/get-group-query", "resource-groups", false),
+            ("POST", "/delete-group", "resource-groups", false),
+            ("POST", "/group-resources", "resource-groups", false),
+            ("POST", "/list-group-resources", "resource-groups", false),
+            ("GET", "/admin", "securityhub", true),
+            ("GET", "/members", "macie2", true),
+            ("POST", "/members", "macie2", true),
+            ("GET", "/signing-profiles", "signer", false),
+            ("GET", "/signing-profiles/absent", "signer", false),
+            ("GET", "/signing-jobs", "signer", false),
+            ("POST", "/signing-jobs", "signer", false),
+            ("GET", "/signing-jobs/absent", "signer", false),
+            ("GET", "/signing-platforms", "signer", false),
+            ("GET", "/revocations", "signer", false),
+            ("POST", "/get-control", "controlcatalog", false),
+            ("POST", "/list-controls", "controlcatalog", false),
+            ("POST", "/client/register", "sso-oauth", true),
+            ("POST", "/device_authorization", "sso-oauth", true),
+            ("POST", "/token", "sso-oauth", true),
+            ("GET", "/device", "sso-oauth", true),
+            ("GET", "/authorize", "sso-oauth", true),
+        ];
+        for (method, path, own, open) in rows {
+            for scope in [Some(own), Some("s3"), Some("ec2"), None] {
+                // What S3 answers for a name that no service claims.
+                let control = path.replacen('/', "/zz-", 1);
+                let s3 = shape(send(app.clone(), method, &control, scope, "{}").await);
+                let got = shape(send(app.clone(), method, path, scope, "{}").await);
+                let service = scope == Some(own) || (open && scope != Some("s3"));
+                if service {
+                    assert_ne!(got, s3, "{method} {path} signed for {scope:?}");
+                    assert_eq!(got.1, None, "{method} {path} signed for {scope:?}");
+                } else {
+                    assert_eq!(got, s3, "{method} {path} signed for {scope:?}");
+                }
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn s3_keeps_its_bucket_names() {
+        let app = fresh();
+        let names = [
+            "token",
+            "device",
+            "authorize",
+            "signing-jobs",
+            "signing-profiles",
+            "signing-platforms",
+            "revocations",
+            "get-control",
+            "list-controls",
+            "client",
+        ];
+        for name in names {
+            let (status, body) =
+                send(app.clone(), "PUT", &format!("/{name}"), Some("s3"), "").await;
+            assert_eq!(status, 200, "{name}: {body}");
+        }
+        let (status, _) = send(app.clone(), "PUT", "/client/register", Some("s3"), "x").await;
+        assert_eq!(status, 200);
+        let (_, list) = send(app, "GET", "/", Some("s3"), "").await;
+        for name in names {
+            assert!(list.contains(&format!("<Name>{name}</Name>")), "{name}: {list}");
+        }
+        assert_eq!(send(fresh(), "PUT", "/token", None, "").await.0, 200);
+    }
+
+    #[tokio::test]
+    async fn internal_prefixes_are_closed() {
+        for (path, scope) in [
+            ("/_signer/signing-jobs", None),
+            ("/_signer/signing-jobs", Some("s3")),
+            ("/_controlcatalog/list-controls", None),
+            ("/_sso-oidc/device", None),
+            ("/_sso-oidc/device", Some("sso-oauth")),
+        ] {
+            let got = shape(send(SHARED.clone(), "GET", path, scope, "").await);
+            assert_eq!(got, (400, Some("InvalidBucketName".into())), "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn appintegrations_lives_at_the_root() {
+        let scope = "app-integrations";
+        let event = r#"{"Name":"root","EventBridgeBus":"b","EventFilter":{"Source":"s"}}"#;
+        assert_eq!(call("POST", "/eventIntegrations", scope, event).await.0, 200);
+        let (_, list) = call("GET", "/eventIntegrations", scope, "").await;
+        assert!(list["EventIntegrations"].to_string().contains("\"root\""));
+        let patch = r#"{"Description":"new"}"#;
+        assert_eq!(call("PATCH", "/eventIntegrations/root", scope, patch).await.0, 200);
+        let (_, got) = call("GET", "/eventIntegrations/root", scope, "").await;
+        assert_eq!(got["Description"], "new");
+        assert_eq!(call("DELETE", "/eventIntegrations/root", scope, "").await.0, 200);
+        let (status, _) = call("GET", "/eventIntegrations/root", scope, "").await;
+        assert_eq!(status, 404);
+
+        let data = r#"{"Name":"d","KmsKey":"k","SourceURI":"s3://b"}"#;
+        let (status, made) = call("POST", "/dataIntegrations", scope, data).await;
+        assert_eq!(status, 200);
+        let path = format!("/dataIntegrations/{}", made["Id"].as_str().unwrap());
+        assert_eq!(call("PATCH", &path, scope, patch).await.0, 200);
+        assert_eq!(call("GET", &path, scope, "").await.1["Description"], "new");
+        assert_eq!(call("DELETE", &path, scope, "").await.0, 200);
+        let (status, text) = send(SHARED.clone(), "GET", &path, Some(scope), "").await;
+        assert_eq!(status, 404);
+        assert!(text.contains("ResourceNotFoundException"), "{text}");
+    }
+
+    /// Tags, lists, untags and lists again through the shared path.
+    async fn tag_round_trip(arn: &str, scope: &str) {
+        let path = format!("/tags/{}", arn.replace('/', "%2F").replace(':', "%3A"));
+        let two = r#"{"tags":{"env":"test","team":"a b"}}"#;
+        assert_eq!(call("POST", &path, scope, two).await.0, 200, "{arn}");
+        let (status, got) = call("GET", &path, scope, "").await;
+        assert_eq!(status, 200);
+        assert_eq!(got, json!({ "tags": { "env": "test", "team": "a b" } }));
+        assert_eq!(call("POST", &path, scope, r#"{"tags":{}}"#).await.0, 200);
+        let one = format!("{path}?tagKeys=team");
+        assert_eq!(call("DELETE", &one, scope, "").await.0, 200);
+        let (_, got) = call("GET", &path, scope, "").await;
+        assert_eq!(got, json!({ "tags": { "env": "test" } }));
+    }
+
+    #[tokio::test]
+    async fn s3vectors_tags_use_the_shared_path() {
+        let scope = "s3vectors";
+        let name = r#"{"vectorBucketName":"tagged"}"#;
+        let (_, bucket) = call("POST", "/CreateVectorBucket", scope, name).await;
+        let bucket = bucket["vectorBucketArn"].as_str().unwrap().to_string();
+        let index = r#"{"vectorBucketName":"tagged","indexName":"idx","dimension":3}"#;
+        let (_, index) = call("POST", "/CreateIndex", scope, index).await;
+        let index = index["indexArn"].as_str().unwrap().to_string();
+        tag_round_trip(&bucket, scope).await;
+        tag_round_trip(&index, scope).await;
+
+        for (method, path, body, want, code) in [
+            ("GET", format!("/tags/{bucket}x"), "", 404, "NotFoundException"),
+            ("GET", format!("/tags/{index}x"), "", 404, "NotFoundException"),
+            (
+                "GET",
+                format!("/tags/{}", index.replace("us-east-1", "eu-west-1")),
+                "",
+                404,
+                "NotFoundException",
+            ),
+            ("GET", format!("/tags/{bucket}/x"), "", 400, "ValidationException"),
+            ("POST", format!("/tags/{bucket}"), "{}", 400, "ValidationException"),
+            ("POST", format!("/tags/{bucket}"), "{", 400, "ValidationException"),
+            (
+                "POST",
+                format!("/tags/{bucket}"),
+                r#"{"tags":{"aws:x":"1"}}"#,
+                400,
+                "ValidationException",
+            ),
+            ("DELETE", format!("/tags/{bucket}"), "", 400, "ValidationException"),
+        ] {
+            let (status, text) = send(SHARED.clone(), method, &path, Some(scope), body).await;
+            assert_eq!(status, want, "{method} {path}: {text}");
+            assert!(text.contains(code), "{method} {path}: {text}");
+        }
+    }
+
+    #[tokio::test]
+    async fn appintegrations_tags_use_the_shared_path() {
+        let scope = "app-integrations";
+        let event = r#"{"Name":"tagged","EventBridgeBus":"b","EventFilter":{"Source":"s"}}"#;
+        let (_, made) = call("POST", "/eventIntegrations", scope, event).await;
+        let arn = made["EventIntegrationArn"].as_str().unwrap().to_string();
+        tag_round_trip(&arn, scope).await;
+        let (_, got) = call("GET", "/eventIntegrations/tagged", scope, "").await;
+        assert_eq!(got["Tags"], json!({ "env": "test" }));
+
+        let data = r#"{"Name":"tagged-data","KmsKey":"k","SourceURI":"s3://b"}"#;
+        let (_, made) = call("POST", "/dataIntegrations", scope, data).await;
+        tag_round_trip(made["Arn"].as_str().unwrap(), scope).await;
+
+        let path = format!("/tags/{arn}x");
+        let (status, text) = send(SHARED.clone(), "GET", &path, Some(scope), "").await;
+        assert_eq!(status, 404);
+        assert!(text.contains("ResourceNotFoundException"), "{text}");
+    }
+
+    #[tokio::test]
+    async fn other_services_keep_their_tag_behaviour() {
+        let backup = "/tags/arn:aws:backup:us-east-1:000000000000:backup-vault:v";
+        let body = r#"{"Tags":{"a":"b"}}"#;
+        assert_eq!(call("POST", backup, "backup", body).await.0, 204);
+        let (_, got) = call("GET", backup, "backup", "").await;
+        assert_eq!(got, json!({ "Tags": { "a": "b" } }));
+        assert_eq!(call("DELETE", backup, "backup", "").await.0, 404);
+
+        let profile = r#"{"platformId":"AWSLambda-SHA384-ECDSA"}"#;
+        let (_, made) = call("PUT", "/signing-profiles/tagged", "signer", profile).await;
+        tag_round_trip(made["arn"].as_str().unwrap(), "signer").await;
+
+        let sink = r#"{"Name":"tagged"}"#;
+        let (_, made) = call("POST", "/CreateSink", "oam", sink).await;
+        let path = format!("/tags/{}", made["Arn"].as_str().unwrap());
+        assert_eq!(call("PUT", &path, "oam", r#"{"Tags":{"a":"b"}}"#).await.0, 200);
+        let (_, got) = call("GET", &path, "oam", "").await;
+        assert_eq!(got, json!({ "Tags": { "a": "b" } }));
+        assert_eq!(call("DELETE", &format!("{path}?tagKeys=a"), "oam", "").await.0, 200);
+    }
 }

@@ -63,6 +63,10 @@ pub struct DeviceAuthorization {
     pub interval: i64,
     pub authorized: bool,
     pub last_poll_at: i64,
+    /// The principal recorded when the device code was approved. Rows stored
+    /// before this field existed default to empty.
+    #[serde(default)]
+    pub principal_id: String,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -130,6 +134,33 @@ impl SsoOidcState {
 
     fn device_endpoint(&self) -> String {
         format!("{}/device", self.base_url)
+    }
+
+    /// The session behind a live access token, or `None` when the token is
+    /// unknown or expired. An expired session is revoked before answering.
+    pub fn access_token_session(&self, access_token: &str) -> Option<TokenSession> {
+        let session = self
+            .token_sessions
+            .get(&format!("access:{access_token}"))
+            .map(|entry| entry.value().clone())?;
+        if session.access_expires_at <= now() {
+            revoke_session(self, &session);
+            return None;
+        }
+        Some(session)
+    }
+
+    /// Revokes an access token and its refresh token. False when the token is unknown.
+    pub fn revoke_access_token(&self, access_token: &str) -> bool {
+        let Some(session) = self
+            .token_sessions
+            .get(&format!("access:{access_token}"))
+            .map(|entry| entry.value().clone())
+        else {
+            return false;
+        };
+        revoke_session(self, &session);
+        true
     }
 }
 
@@ -628,6 +659,7 @@ async fn start_device_authorization(
         interval: DEVICE_POLL_INTERVAL_SECONDS,
         authorized: false,
         last_poll_at: 0,
+        principal_id: String::new(),
     };
 
     let response = json!({
@@ -714,7 +746,7 @@ fn token_from_device_code(
             state,
             &client.client_id,
             client.scopes.clone(),
-            "",
+            &authorization.principal_id,
             true,
         );
         return Ok(json_response(tokens));
@@ -851,6 +883,7 @@ async fn device_authorize(
 
     if let Some(mut entry) = state.device_authorizations.get_mut(&device_code) {
         entry.authorized = true;
+        entry.principal_id = params.get("principal_id").cloned().unwrap_or_default();
     }
 
     Ok(json_response(json!({
@@ -910,7 +943,7 @@ async fn authorize(
         redirect_uri: redirect_uri.clone(),
         code_challenge,
         expires_at: now() + AUTHORIZATION_CODE_LIFETIME_SECONDS,
-        principal_id: String::new(),
+        principal_id: params.get("principal_id").cloned().unwrap_or_default(),
     };
     let code = authorization.code.clone();
     state.authorization_codes.insert(code.clone(), authorization);
@@ -968,6 +1001,7 @@ mod tests {
             interval: DEVICE_POLL_INTERVAL_SECONDS,
             authorized: false,
             last_poll_at: 0,
+            principal_id: String::new(),
         };
         let code = authorization.device_code.clone();
         state

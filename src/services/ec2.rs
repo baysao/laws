@@ -79,12 +79,35 @@ impl Ec2State {
         region: String,
         db: &Option<std::sync::Arc<crate::persistence::SqliteStore>>,
     ) -> Self {
+        let instances = PersistedDashMap::new("ec2_instances", db);
+        settle_stored(&instances);
         Self {
-            instances: Arc::new(PersistedDashMap::new("ec2_instances", db)),
+            instances: Arc::new(instances),
             reservations: Arc::new(PersistedDashMap::new("ec2_reservations", db)),
             owner_id,
             region,
         }
+    }
+}
+
+/// Older versions stored transitional states that nothing moved on from.
+fn settle_stored(instances: &PersistedDashMap<Ec2Instance>) {
+    let stuck: Vec<Ec2Instance> = instances
+        .iter()
+        .filter_map(|entry| {
+            let mut instance = entry.value().clone();
+            instance.state = match instance.state.as_str() {
+                "pending" => "running",
+                "stopping" => "stopped",
+                "shutting-down" => "terminated",
+                _ => return None,
+            }
+            .to_string();
+            Some(instance)
+        })
+        .collect();
+    for instance in stuck {
+        instances.insert(instance.instance_id.clone(), instance);
     }
 }
 
@@ -359,7 +382,7 @@ fn run_instances(
             state.region
         );
 
-        let instance = Ec2Instance {
+        let mut instance = Ec2Instance {
             instance_id: instance_id.clone(),
             image_id: image_id.clone(),
             instance_type: instance_type.clone(),
@@ -384,7 +407,9 @@ fn run_instances(
             security_group_name: sg_name.clone(),
         };
 
+        // The answer says `pending`; the stored instance is already up.
         items_xml.push_str(&instance_to_xml(&instance, &state.owner_id));
+        instance.state = "running".to_string();
         instance_ids.push(instance_id.clone());
         state.instances.insert(instance_id, instance);
     }
@@ -467,60 +492,38 @@ fn describe_instances(
     Ok(xml_response_ec2("DescribeInstances", &inner))
 }
 
-fn terminate_instances(
-    state: &Ec2State,
-    params: &HashMap<String, String>,
-) -> Result<Response, LawsError> {
-    let instance_ids = collect_indexed_params(params, "InstanceId");
-    if instance_ids.is_empty() {
-        return Err(LawsError::InvalidRequest("Missing InstanceId.1".into()));
-    }
-
-    let mut items_xml = String::new();
-    for id in &instance_ids {
-        let mut inst = state
-            .instances
-            .get_mut(id)
-            .ok_or_else(|| LawsError::NotFound(format!("Instance {id} not found")))?;
-
-        let previous_state = inst.state.clone();
-        inst.state = "shutting-down".to_string();
-
-        items_xml.push_str(&format!(
-            r#"<item>
-  <instanceId>{id}</instanceId>
-  <currentState>{current}</currentState>
-  <previousState>{previous}</previousState>
-</item>"#,
-            current = state_change_xml("shutting-down"),
-            previous = state_change_xml(&previous_state),
-        ));
-    }
-
-    let inner = format!("<instancesSet>{items_xml}</instancesSet>");
-    Ok(xml_response_ec2("TerminateInstances", &inner))
-}
-
+/// Answers `current` for every instance and stores what `settle` makes of its
+/// state. Every id is checked first, so a bad one changes nothing.
 fn change_instance_state(
     state: &Ec2State,
     params: &HashMap<String, String>,
-    target_state: &str,
     action: &str,
+    current: &str,
+    settle: fn(&str) -> &'static str,
 ) -> Result<Response, LawsError> {
     let instance_ids = collect_indexed_params(params, "InstanceId");
     if instance_ids.is_empty() {
         return Err(LawsError::InvalidRequest("Missing InstanceId.1".into()));
     }
+    let not_found = |id: &str| LawsError::NotFound(format!("Instance {id} not found"));
+    for id in &instance_ids {
+        let instance = state.instances.get(id).ok_or_else(|| not_found(id))?;
+        if action == "StartInstances" && instance.state == "terminated" {
+            return Err(LawsError::Service {
+                code: "IncorrectInstanceState",
+                status: 400,
+                message: format!(
+                    "The instance '{id}' is not in a state from which it can be started."
+                ),
+            });
+        }
+    }
 
     let mut items_xml = String::new();
     for id in &instance_ids {
-        let mut inst = state
-            .instances
-            .get_mut(id)
-            .ok_or_else(|| LawsError::NotFound(format!("Instance {id} not found")))?;
-
+        let mut inst = state.instances.get_mut(id).ok_or_else(|| not_found(id))?;
         let previous_state = inst.state.clone();
-        inst.state = target_state.to_string();
+        inst.state = settle(&previous_state).to_string();
 
         items_xml.push_str(&format!(
             r#"<item>
@@ -528,7 +531,7 @@ fn change_instance_state(
   <currentState>{current}</currentState>
   <previousState>{previous}</previousState>
 </item>"#,
-            current = state_change_xml(target_state),
+            current = state_change_xml(current),
             previous = state_change_xml(&previous_state),
         ));
     }
@@ -537,18 +540,36 @@ fn change_instance_state(
     Ok(xml_response_ec2(action, &inner))
 }
 
+fn terminate_instances(
+    state: &Ec2State,
+    params: &HashMap<String, String>,
+) -> Result<Response, LawsError> {
+    change_instance_state(state, params, "TerminateInstances", "shutting-down", |_| {
+        "terminated"
+    })
+}
+
 fn start_instances(
     state: &Ec2State,
     params: &HashMap<String, String>,
 ) -> Result<Response, LawsError> {
-    change_instance_state(state, params, "pending", "StartInstances")
+    change_instance_state(state, params, "StartInstances", "pending", |_| "running")
 }
 
 fn stop_instances(
     state: &Ec2State,
     params: &HashMap<String, String>,
 ) -> Result<Response, LawsError> {
-    change_instance_state(state, params, "stopping", "StopInstances")
+    change_instance_state(
+        state,
+        params,
+        "StopInstances",
+        "stopping",
+        |previous| match previous {
+            "terminated" => "terminated",
+            _ => "stopped",
+        },
+    )
 }
 
 fn describe_security_groups(
@@ -787,6 +808,145 @@ fn delete_snapshot(params: &HashMap<String, String>) -> Result<Response, LawsErr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    async fn text(result: Result<Response, LawsError>) -> String {
+        let body = result.unwrap().into_body();
+        let bytes = axum::body::to_bytes(body, usize::MAX).await.unwrap();
+        String::from_utf8(bytes.to_vec()).unwrap()
+    }
+
+    fn ids(ids: &[&str]) -> HashMap<String, String> {
+        (1..)
+            .zip(ids)
+            .map(|(n, id)| (format!("InstanceId.{n}"), id.to_string()))
+            .collect()
+    }
+
+    /// Launches one instance and returns its id and the RunInstances answer.
+    async fn launch(state: &Ec2State) -> (String, String) {
+        let params = HashMap::from([("ImageId".to_string(), "ami-1".to_string())]);
+        let answer = text(run_instances(state, &params)).await;
+        let id = answer.split("<instanceId>").nth(1).unwrap();
+        (id.split('<').next().unwrap().to_string(), answer)
+    }
+
+    async fn described(state: &Ec2State, id: &str) -> String {
+        let answer = text(describe_instances(state, &ids(&[id]))).await;
+        let name = answer.split("<name>").nth(1).unwrap();
+        name.split('<').next().unwrap().to_string()
+    }
+
+    /// A 2048-bit RSA public key line.
+    fn rsa_key() -> String {
+        use base64::Engine;
+        let mut modulus = vec![0u8];
+        modulus.extend([0xff; 256]);
+        let mut blob = Vec::new();
+        for field in [&b"ssh-rsa"[..], &[1, 0, 1], &modulus] {
+            blob.extend((field.len() as u32).to_be_bytes());
+            blob.extend(field);
+        }
+        let encoded = base64::engine::general_purpose::STANDARD.encode(blob);
+        format!("ssh-rsa {encoded}")
+    }
+
+    fn send_key(state: &Ec2State, id: &str) -> Response {
+        crate::services::ec2instanceconnect::handle_request(
+            state,
+            "AWSEC2InstanceConnectService.SendSSHPublicKey",
+            &serde_json::json!({
+                "InstanceId": id,
+                "InstanceOSUser": "ubuntu",
+                "SSHPublicKey": rsa_key(),
+            }),
+        )
+    }
+
+    #[tokio::test]
+    async fn launch_reaches_running() {
+        let state = Ec2State::default();
+        let (id, answer) = launch(&state).await;
+        assert!(answer.contains("<name>pending</name>"), "{answer}");
+        assert_eq!(described(&state, &id).await, "running");
+        let sent = text(Ok(send_key(&state, &id))).await;
+        assert!(sent.contains(r#""Success":true"#), "{sent}");
+
+        stop_instances(&state, &ids(&[&id])).unwrap();
+        let refused = send_key(&state, &id);
+        assert_eq!(refused.status(), 400);
+        let refused = text(Ok(refused)).await;
+        assert!(refused.contains("EC2InstanceStateInvalidException"));
+        assert!(refused.contains("stopped"), "{refused}");
+    }
+
+    #[tokio::test]
+    async fn state_changes_answer_transitional_and_store_settled() {
+        let state = Ec2State::default();
+        let (id, _) = launch(&state).await;
+        type Change = fn(&Ec2State, &HashMap<String, String>) -> Result<Response, LawsError>;
+        let steps: [(Change, &str, &str, &str); 5] = [
+            (stop_instances, "stopping", "running", "stopped"),
+            (start_instances, "pending", "stopped", "running"),
+            (
+                terminate_instances,
+                "shutting-down",
+                "running",
+                "terminated",
+            ),
+            (stop_instances, "stopping", "terminated", "terminated"),
+            (
+                terminate_instances,
+                "shutting-down",
+                "terminated",
+                "terminated",
+            ),
+        ];
+        for (change, current, previous, stored) in steps {
+            let answer = text(change(&state, &ids(&[&id]))).await;
+            let names: Vec<&str> = answer
+                .split("<name>")
+                .skip(1)
+                .map(|rest| rest.split('<').next().unwrap())
+                .collect();
+            assert_eq!(names, [current, previous]);
+            assert_eq!(described(&state, &id).await, stored);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_bad_id_in_a_batch_changes_nothing() {
+        let state = Ec2State::default();
+        let (good, _) = launch(&state).await;
+        let (gone, _) = launch(&state).await;
+        assert!(stop_instances(&state, &ids(&[&good, "i-absent"])).is_err());
+        assert_eq!(described(&state, &good).await, "running");
+
+        stop_instances(&state, &ids(&[&good])).unwrap();
+        terminate_instances(&state, &ids(&[&gone])).unwrap();
+        let err = start_instances(&state, &ids(&[&good, &gone])).unwrap_err();
+        assert_eq!(err.error_code(), "IncorrectInstanceState");
+        assert_eq!(
+            err.to_string(),
+            format!("The instance '{gone}' is not in a state from which it can be started.")
+        );
+        assert_eq!(described(&state, &good).await, "stopped");
+    }
+
+    #[tokio::test]
+    async fn rows_stuck_in_an_older_database_settle() {
+        let state = Ec2State::default();
+        for (old, settled) in [
+            ("pending", "running"),
+            ("stopping", "stopped"),
+            ("shutting-down", "terminated"),
+            ("stopped", "stopped"),
+        ] {
+            let (id, _) = launch(&state).await;
+            state.instances.get_mut(&id).unwrap().state = old.to_string();
+            settle_stored(&state.instances);
+            assert_eq!(described(&state, &id).await, settled);
+        }
+    }
 
     #[test]
     fn instance_id_format() {

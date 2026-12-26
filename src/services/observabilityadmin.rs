@@ -23,7 +23,7 @@ const STATUS_STOPPED: &str = "Stopped";
 
 /// The managed view's name. AWS documents the view but not its name, so this
 /// mirrors the emulator this repo chases, in the form of `AWSManagedViewForSSM`.
-const MANAGED_VIEW_NAME: &str = "AWSManagedViewForResourceTagsForTelemetry";
+pub(crate) const MANAGED_VIEW_NAME: &str = "AWSManagedViewForResourceTagsForTelemetry";
 
 // ---------------------------------------------------------------------------
 // Model
@@ -171,7 +171,7 @@ fn get(
 }
 
 /// The view's ARN, in the shape Resource Explorer gives a managed view.
-fn managed_view_arn(region: &str) -> String {
+pub(crate) fn managed_view_arn(region: &str) -> String {
     format!(
         "arn:aws:resource-explorer-2:{region}:{}:view/{MANAGED_VIEW_NAME}/{}",
         account_id(),

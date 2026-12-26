@@ -650,7 +650,15 @@ async fn untag_resource(
         .filter(|(name, _)| name == "tagKeys")
         .map(|(_, value)| value)
         .collect();
+    if let Some(response) = crate::services::s3vectors::untag_for_arn(&arn, &keys)
+        .or_else(|| crate::services::appintegrations::untag_for_arn(&arn, &keys))
+    {
+        return response;
+    }
     if let Some(result) = crate::services::signer::untag_for_arn(&arn, &keys) {
+        return reply(result);
+    }
+    if let Some(result) = crate::services::resourceexplorer2::untag_for_arn(&arn, &keys) {
         return reply(result);
     }
     reply(untag_resource_inner(&state, &arn, &keys))

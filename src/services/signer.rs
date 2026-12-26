@@ -1971,9 +1971,10 @@ mod tests {
 
     #[test]
     fn tags_through_shared_route_validate_and_roundtrip() {
-        let state = state();
-        publish(&state);
-        let profile = put(&state, "tagged");
+        // The hooks keep the first published state, so share the router tests' one.
+        std::sync::LazyLock::force(&crate::router_tests::SHARED);
+        let state = SHARED.get().unwrap().clone();
+        let profile = put(&state, "tagged_by_hook");
         let arn = profile.arn.clone();
 
         let tagged = tag_for_arn(&arn, &json!({ "tags": { "team": "platform" } }))

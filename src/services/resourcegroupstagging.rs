@@ -195,6 +195,21 @@ fn get_tag_values(state: &ResourceGroupsTaggingState, payload: &Value) -> Result
 // Filters
 // ---------------------------------------------------------------------------
 
+/// The ARNs whose tags pass every filter, in order.
+pub fn tagged_arns(
+    state: &ResourceGroupsTaggingState,
+    filters: &[(String, Vec<String>)],
+) -> Vec<String> {
+    let mut arns: Vec<String> = state
+        .mappings
+        .iter()
+        .filter(|mapping| matches_tag_filters(mapping.value(), filters))
+        .map(|mapping| mapping.key().clone())
+        .collect();
+    arns.sort();
+    arns
+}
+
 fn matches_tag_filters(tags: &Tags, filters: &[(String, Vec<String>)]) -> bool {
     filters.iter().all(|(key, values)| {
         tags.get(key)

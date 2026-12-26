@@ -485,7 +485,15 @@ async fn delete_selection(
 // ---------------------------------------------------------------------------
 
 async fn list_tags(State(state): App, Path(arn): Path<String>) -> Response {
+    if let Some(response) = crate::services::s3vectors::list_tags_for(&arn)
+        .or_else(|| crate::services::appintegrations::list_tags_for(&arn))
+    {
+        return response;
+    }
     if let Some(result) = crate::services::signer::list_tags_for(&arn) {
+        return reply(result);
+    }
+    if let Some(result) = crate::services::resourceexplorer2::list_tags_for(&arn) {
         return reply(result);
     }
     if let Some(result) =
@@ -498,11 +506,19 @@ async fn list_tags(State(state): App, Path(arn): Path<String>) -> Response {
 
 async fn add_tags(State(state): App, Path(arn): Path<String>, body: Bytes) -> Response {
     let _turn = crate::persistence::take_turn(&TURN);
+    if let Some(response) = crate::services::s3vectors::tag_for_arn(&arn, &body)
+        .or_else(|| crate::services::appintegrations::tag_for_arn(&arn, &body))
+    {
+        return response;
+    }
     let body = match parse(&body) {
         Ok(body) => body,
         Err(err) => return reply(Err(err)),
     };
     if let Some(result) = crate::services::signer::tag_for_arn(&arn, &body) {
+        return reply(result);
+    }
+    if let Some(result) = crate::services::resourceexplorer2::tag_for_arn(&arn, &body) {
         return reply(result);
     }
     reply(Ok({

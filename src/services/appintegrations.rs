@@ -3,7 +3,7 @@
 //! Both are control-plane records only. Nothing reads a `SourceURI`, nothing
 //! schedules a sync, and no EventBridge rule is created for a bus.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use axum::body::Bytes;
 use axum::extract::{Path, State};
@@ -69,6 +69,13 @@ impl AppIntegrationsState {
 
 type App = State<Arc<AppIntegrationsState>>;
 type Reply = Result<Value, LawsError>;
+
+// The root `/tags/{arn}` routes belong to backup (GET/POST) and oam (PUT/DELETE).
+static SHARED: OnceLock<Arc<AppIntegrationsState>> = OnceLock::new();
+
+pub fn publish(state: &Arc<AppIntegrationsState>) {
+    let _ = SHARED.set(state.clone());
+}
 
 // ---------------------------------------------------------------------------
 // Router
@@ -417,6 +424,72 @@ fn delete_data(state: &AppIntegrationsState, identifier: &str) -> Reply {
     let integration = stored_data(state, identifier)?;
     state.data_integrations.remove(&key(&integration.id));
     Ok(json!({}))
+}
+
+// ---------------------------------------------------------------------------
+// Tags, by the integration's stored ARN
+// ---------------------------------------------------------------------------
+
+/// Changes the tags of the integration `arn` names, and returns them.
+fn edit_tags(
+    state: &AppIntegrationsState,
+    arn: &str,
+    edit: impl FnOnce(&mut Tags),
+) -> Result<Tags, LawsError> {
+    let event = state
+        .event_integrations
+        .iter()
+        .find(|e| e.value().arn == arn)
+        .map(|e| e.value().clone());
+    if let Some(mut event) = event {
+        edit(&mut event.tags);
+        let tags = event.tags.clone();
+        state.event_integrations.insert(key(&event.name), event);
+        return Ok(tags);
+    }
+    let data = state
+        .data_integrations
+        .iter()
+        .find(|d| d.value().arn == arn)
+        .map(|d| d.value().clone());
+    let mut data = data.ok_or_else(|| missing(format!("Resource {arn} does not exist.")))?;
+    edit(&mut data.tags);
+    let tags = data.tags.clone();
+    state.data_integrations.insert(key(&data.id), data);
+    Ok(tags)
+}
+
+/// The published state, when `arn` is an AppIntegrations ARN.
+fn shared_for(arn: &str) -> Option<&'static Arc<AppIntegrationsState>> {
+    (arn.split(':').nth(2) == Some("app-integrations"))
+        .then(|| SHARED.get())
+        .flatten()
+}
+
+/// Entry point for the root `GET /tags/{arn}` handler in `backup`.
+pub fn list_tags_for(arn: &str) -> Option<Response> {
+    let state = shared_for(arn)?;
+    Some(reply(
+        edit_tags(state, arn, |_| ()).map(|tags| json!({ "tags": tags })),
+    ))
+}
+
+/// Entry point for the root `POST /tags/{arn}` handler in `backup`.
+pub fn tag_for_arn(arn: &str, body: &[u8]) -> Option<Response> {
+    let state = shared_for(arn)?;
+    Some(reply(parse(body).and_then(|body| {
+        edit_tags(state, arn, |tags| tags.extend(tags::from_map(&body["tags"])))?;
+        Ok(json!({}))
+    })))
+}
+
+/// Entry point for the root `DELETE /tags/{arn}` handler in `oam`.
+pub fn untag_for_arn(arn: &str, keys: &[String]) -> Option<Response> {
+    let state = shared_for(arn)?;
+    Some(reply(
+        edit_tags(state, arn, |tags| tags.retain(|key, _| !keys.contains(key)))
+            .map(|_| json!({})),
+    ))
 }
 
 // ---------------------------------------------------------------------------

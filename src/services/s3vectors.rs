@@ -5,7 +5,7 @@
 //! vectors and returns the `topK` nearest. Nothing is persisted to disk and no
 //! ANN index is built, so this is exact search over every vector in the index.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use axum::body::Bytes;
 use axum::extract::State;
@@ -83,6 +83,13 @@ impl S3VectorsState {
 type App = State<Arc<S3VectorsState>>;
 type Reply = Result<Value, LawsError>;
 
+// The root `/tags/{arn}` routes belong to backup (GET/POST) and oam (PUT/DELETE).
+static SHARED: OnceLock<Arc<S3VectorsState>> = OnceLock::new();
+
+pub fn publish(state: &Arc<S3VectorsState>) {
+    let _ = SHARED.set(state.clone());
+}
+
 // ---------------------------------------------------------------------------
 // Router. Every operation is a root-path POST with the operation name as the
 // path, which is how the S3 Vectors REST model is wired in the SDKs.
@@ -109,9 +116,6 @@ pub fn router(state: Arc<S3VectorsState>) -> axum::Router {
         .route("/ListVectors", post(list_vectors_h))
         .route("/DeleteVectors", post(delete_vectors_h))
         .route("/QueryVectors", post(query_vectors_h))
-        .route("/TagResource", post(tag_resource_h))
-        .route("/UntagResource", post(untag_resource_h))
-        .route("/ListTagsForResource", post(list_tags_for_resource_h))
         .with_state(state)
 }
 
@@ -1132,118 +1136,108 @@ fn query_vectors(state: &S3VectorsState, body: Value) -> Reply {
 // Tagging. Both buckets and indexes are addressable by resource ARN.
 // ---------------------------------------------------------------------------
 
-fn resolve_tag_target(
+/// Changes the tags of the bucket or index whose stored ARN is `arn`, and returns them.
+fn edit_tags(
     state: &S3VectorsState,
     arn: &str,
-) -> Result<TagTarget, LawsError> {
-    match arn.split_once("/index/") {
-        Some((bucket_arn, index_name)) => state
-            .indexes
-            .iter()
-            .find(|entry| {
-                let index = entry.value();
-                index.bucket_name == bucket_arn.rsplit('/').next().unwrap_or("")
-                    && index.name == index_name
-            })
-            .map(|entry| TagTarget::Index(entry.value().clone())),
-        None => state
-            .buckets
-            .iter()
-            .find(|entry| entry.value().arn == arn)
-            .map(|entry| TagTarget::Bucket(entry.value().clone())),
+    edit: impl FnOnce(&mut Tags) -> Result<(), LawsError>,
+) -> Result<Tags, LawsError> {
+    let resource = arn.splitn(6, ':').nth(5).unwrap_or_default();
+    match resource.split('/').collect::<Vec<_>>()[..] {
+        ["bucket", name] if !name.is_empty() => {
+            let bucket = state.buckets.get(name).map(|b| b.value().clone());
+            let mut bucket = bucket
+                .filter(|b| b.arn == arn)
+                .ok_or_else(|| not_found("NotFoundException", NO_SUCH_BUCKET))?;
+            edit(&mut bucket.tags)?;
+            let tags = bucket.tags.clone();
+            state.buckets.insert(bucket.name.clone(), bucket);
+            Ok(tags)
+        }
+        ["bucket", name, "index", index] if !name.is_empty() && !index.is_empty() => {
+            let key = vector_key(name, index);
+            let index = state.indexes.get(&key).map(|i| i.value().clone());
+            let mut index = index
+                .filter(|i| i.arn == arn)
+                .ok_or_else(|| not_found("NotFoundException", NO_SUCH_INDEX))?;
+            edit(&mut index.tags)?;
+            let tags = index.tags.clone();
+            state.indexes.insert(key, index);
+            Ok(tags)
+        }
+        _ => Err(validation(format!("Invalid S3 Vectors ARN: {arn}"))),
     }
-    .ok_or_else(|| {
-        not_found(
-            "NotFoundException",
-            "The specified resource could not be found",
-        )
-    })
 }
 
-enum TagTarget {
-    Bucket(VectorBucket),
-    Index(VectorIndex),
+fn required(field: &str) -> LawsError {
+    validation(format!(
+        "1 validation error detected: Value at '{field}' failed to satisfy constraint: Member must not be null"
+    ))
 }
 
-fn tag_resource(state: &S3VectorsState, body: Value) -> Reply {
-    let arn = str_field(&body, "resourceArn")
-        .ok_or_else(|| validation("resourceArn is required."))?;
-    let incoming = body
-        .get("tags")
-        .map(|v| tags::from_map(v))
-        .unwrap_or_default();
-    if incoming.is_empty() {
-        return Err(validation("tags must not be empty."));
-    }
-
-    match resolve_tag_target(state, &arn)? {
-        TagTarget::Bucket(bucket) => {
-            let mut merged = bucket.tags.clone();
-            for (key, value) in incoming {
-                merged.insert(key, value);
-            }
-            validate_tags(&merged)?;
-            let mut updated = bucket.clone();
-            updated.tags = merged;
-            state.buckets.insert(bucket.name, updated);
-        }
-        TagTarget::Index(index) => {
-            let mut merged = index.tags.clone();
-            for (key, value) in incoming {
-                merged.insert(key, value);
-            }
-            validate_tags(&merged)?;
-            let mut updated = index.clone();
-            updated.tags = merged;
-            state
-                .indexes
-                .insert(format!("{}/{}", index.bucket_name, index.name), updated);
-        }
-    }
-    Ok(json!({}))
+fn list_tags(state: &S3VectorsState, arn: &str) -> Reply {
+    Ok(json!({ "tags": edit_tags(state, arn, |_| Ok(()))? }))
 }
 
-fn untag_resource(state: &S3VectorsState, body: Value) -> Reply {
-    let arn = str_field(&body, "resourceArn")
-        .ok_or_else(|| validation("resourceArn is required."))?;
-    let keys: Vec<String> = body
-        .get("tagKeys")
-        .and_then(|v| v.as_array())
-        .map(|arr| {
-            arr.iter()
-                .filter_map(|v| v.as_str().map(String::from))
-                .collect()
-        })
-        .unwrap_or_default();
-    if keys.is_empty() {
-        return Err(validation("tagKeys must not be empty."));
-    }
-
-    match resolve_tag_target(state, &arn)? {
-        TagTarget::Bucket(bucket) => {
-            let mut updated = bucket.clone();
-            updated.tags.retain(|key, _| !keys.contains(key));
-            state.buckets.insert(bucket.name, updated);
-        }
-        TagTarget::Index(index) => {
-            let mut updated = index.clone();
-            updated.tags.retain(|key, _| !keys.contains(key));
-            state
-                .indexes
-                .insert(format!("{}/{}", index.bucket_name, index.name), updated);
-        }
-    }
-    Ok(json!({}))
-}
-
-fn list_tags_for_resource(state: &S3VectorsState, body: Value) -> Reply {
-    let arn = str_field(&body, "resourceArn")
-        .ok_or_else(|| validation("resourceArn is required."))?;
-    let tags = match resolve_tag_target(state, &arn)? {
-        TagTarget::Bucket(bucket) => bucket.tags,
-        TagTarget::Index(index) => index.tags,
+fn tag_resource(state: &S3VectorsState, arn: &str, body: &Value) -> Reply {
+    let sent = match &body["tags"] {
+        Value::Null => return Err(required("tags")),
+        Value::Object(map) => map,
+        _ => return Err(validation("Value at 'tags' must be a map.")),
     };
-    Ok(json!({ "tags": tags }))
+    let incoming = tags::from_map(&body["tags"]);
+    if incoming.len() != sent.len() {
+        return Err(validation("Tag values at 'tags' must be strings"));
+    }
+    validate_tags(&incoming)?;
+    edit_tags(state, arn, |tags| {
+        tags.extend(incoming);
+        validate_tags(tags)
+    })?;
+    Ok(json!({}))
+}
+
+fn untag_resource(state: &S3VectorsState, arn: &str, keys: &[String]) -> Reply {
+    if keys.is_empty() {
+        return Err(required("tagKeys"));
+    }
+    edit_tags(state, arn, |tags| {
+        tags.retain(|key, _| !keys.contains(key));
+        Ok(())
+    })?;
+    Ok(json!({}))
+}
+
+fn reply(result: Reply) -> Response {
+    match result {
+        Ok(value) => rest_json::ok(value),
+        Err(err) => rest_json::error_response(&err),
+    }
+}
+
+/// The published state, when `arn` is an S3 Vectors ARN.
+fn shared_for(arn: &str) -> Option<&'static Arc<S3VectorsState>> {
+    (arn.split(':').nth(2) == Some("s3vectors"))
+        .then(|| SHARED.get())
+        .flatten()
+}
+
+/// Entry point for the root `GET /tags/{arn}` handler in `backup`.
+pub fn list_tags_for(arn: &str) -> Option<Response> {
+    Some(reply(list_tags(shared_for(arn)?, arn)))
+}
+
+/// Entry point for the root `POST /tags/{arn}` handler in `backup`.
+pub fn tag_for_arn(arn: &str, body: &Bytes) -> Option<Response> {
+    let state = shared_for(arn)?;
+    Some(reply(
+        parse(body).and_then(|body| tag_resource(state, arn, &body)),
+    ))
+}
+
+/// Entry point for the root `DELETE /tags/{arn}` handler in `oam`.
+pub fn untag_for_arn(arn: &str, keys: &[String]) -> Option<Response> {
+    Some(reply(untag_resource(shared_for(arn)?, arn, keys)))
 }
 
 // ---------------------------------------------------------------------------
@@ -1253,10 +1247,7 @@ fn list_tags_for_resource(state: &S3VectorsState, body: Value) -> Reply {
 macro_rules! handler {
     ($name:ident, $fn:ident) => {
         async fn $name(State(state): App, body: Bytes) -> Response {
-            match parse(&body).and_then(|value| $fn(&state, value)) {
-                Ok(value) => rest_json::ok(value),
-                Err(err) => rest_json::error_response(&err),
-            }
+            reply(parse(&body).and_then(|value| $fn(&state, value)))
         }
     };
 }
@@ -1277,9 +1268,6 @@ handler!(get_vectors_h, get_vectors);
 handler!(list_vectors_h, list_vectors);
 handler!(delete_vectors_h, delete_vectors);
 handler!(query_vectors_h, query_vectors);
-handler!(tag_resource_h, tag_resource);
-handler!(untag_resource_h, untag_resource);
-handler!(list_tags_for_resource_h, list_tags_for_resource);
 
 #[cfg(test)]
 mod tests {
@@ -1527,21 +1515,16 @@ mod tests {
                 .unwrap()
                 .to_string();
 
-        tag_resource(
-            &state,
-            json!({ "resourceArn": index_arn, "tags": { "team": "search" } }),
-        )
-        .unwrap();
-        let out = list_tags_for_resource(&state, json!({ "resourceArn": index_arn })).unwrap();
-        assert_eq!(out["tags"]["team"], "search");
+        tag_resource(&state, &index_arn, &json!({ "tags": { "team": "search" } })).unwrap();
+        tag_resource(&state, &index_arn, &json!({ "tags": {} })).unwrap();
+        assert_eq!(list_tags(&state, &index_arn).unwrap()["tags"]["team"], "search");
 
-        untag_resource(
-            &state,
-            json!({ "resourceArn": index_arn, "tagKeys": ["team"] }),
-        )
-        .unwrap();
-        let out = list_tags_for_resource(&state, json!({ "resourceArn": index_arn })).unwrap();
-        assert_eq!(out["tags"].as_object().unwrap().len(), 0);
+        untag_resource(&state, &index_arn, &["team".to_string()]).unwrap();
+        assert_eq!(list_tags(&state, &index_arn).unwrap(), json!({ "tags": {} }));
+
+        let foreign = index_arn.replace("us-east-1", "eu-west-1");
+        let err = list_tags(&state, &foreign).unwrap_err();
+        assert_eq!(err.error_code(), "NotFoundException");
     }
 
     #[test]
