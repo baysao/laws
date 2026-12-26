@@ -1,0 +1,5 @@
+[2m2026-12-24T03:25:52.883590Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m laws v1.2.0 starting on 0.0.0.0:4599
+[2m2026-12-24T03:25:52.883725Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m Region: us-east-1, Account: 000000000000
+[2m2026-12-24T03:25:52.883755Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m 184 AWS services ready
+[2m2026-12-24T03:25:52.883774Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m Dashboard: http://0.0.0.0:4599/dashboard
+[2m2026-12-24T03:41:00.561310Z[0m [31mERROR[0m [2mtower_http::trace::on_failure[0m[2m:[0m response failed [3mclassification[0m[2m=[0mStatus code: 501 Not Implemented [3mlatency[0m[2m=[0m15 ms

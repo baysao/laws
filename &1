@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/app/laws/.paul/runs/_probe.py", line 17, in <module>
+    iid=re.search(r"<instanceId>(i-[0-9a-f]+)<",b.decode()).group(1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'group'

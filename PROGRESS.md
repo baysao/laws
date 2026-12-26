@@ -1,0 +1,27 @@
+# quality-agent progress — /paul-apply 01-19 .. 01-43
+
+- Phase: 2 implement — in progress (01-19 .. 01-32 applied + unified; 01-33..01-41 and 01-43 pending)
+- Requirements:
+  - R1 apply plans 01-19..01-43 in dependency order (`/paul-apply`), each with SUMMARY + unify records — done: 01-19..01-32; pending: 01-33..01-43
+  - R2 gates green per plan (cargo build 0 warnings, full cargo test, live smoke, mnb red/green) — done for 01-19..01-32
+  - R3 PAUL books (STATE, ROADMAP, paul.toml, ledger, HUNGRY.md) — done for 01-19..01-32
+- DECISIONS:
+  - Start order is plan-number ascending (01-33 next, 01-34 then ...), per the user's request.
+  - Each plan is one "apply" unit: implement, test, smoke, SUMMARY, unify records (reflect: none -> skip lines), claim released.
+  - 01-20: application tags in shared `sso_resource_tags`; update in place; MaxResults ignored on methods/grants lists; no identity-store group expansion.
+  - 01-21: `/device` + `/authorize` record `principal_id`; group assignments unresolved; credentials require a provisioning record; portal router merged at root.
+  - 01-22: signin state in memory with injected clock; consent at `/_laws/signin/consent`; token error envelopes reproduced.
+  - 01-23: Resource Explorer 2 under `/_resourceexplorer2` via signed_route (SignedFor "resource-explorer-2"); root `/tags/{arn}` hooks added to backup/oam; Search over tagging facade mappings; managed view derived from observabilityadmin helper.
+  - 01-24: Payment Cryptography control plane metadata only; check values always `000000`; material operations validate then refuse with "this emulator holds no key material" (DEBT-013); shape validation ports floci's Invalid parameter wording.
+  - 01-25: Bedrock Runtime stub with table-free event-stream CRC32 encoder; stub text says `laws`; ApplyGuardrail always answers missing guardrail after path/body validation (no guardrail store in laws).
+  - 01-26: AgentCore control A under signed route `/_bedrock-agentcore` (runtimes/versions/endpoints/gateways/targets/rules/tags); runtime create stores an auto workload identity in `bedrock_agentcore_identities`; tags strict validation via the signed tag route; memory/harness kinds deferred to 01-27.
+  - 01-27: AgentCore control B: 15 identity ops, credential providers (secrets never stored or returned), harnesses with defaults/versions, memories, tools with system resources, resource policies; memory/harness tags through the signed route.
+  - 01-28: AgentCore data plane: runtime invoke canned body + session echo (raw ARN normalized by middleware), harness invoke event stream with last-user echo, memory events with per memory/actor/session isolation and event-id paging in `bedrock_agentcore_events`.
+  - 01-29: S3 Tables under signed route `/_s3tables`: buckets/namespaces/tables/policies/maintenance/metrics/tags, Iceberg metadata validation and metadataLocation recording, version token concurrency guard; no S3 warehouse bucket/metadata files written (virtual s3://<uuid>--table-s3).
+  - 01-32: Redshift Serverless A `RedshiftServerless.*` (metadata-only): namespaces/workgroups CRUD, snapshots, RestoreFromSnapshot, table restore statuses, GetCredentials, tags; request shape checks and reserved words; pagination tokens.
+  - 01-31: Marketplace B JSON targets `AWSMPCommerceService_v20200301.*`, `AWSMPEntitlementService.GetEntitlements`, `AWSMPMeteringService.*` (agreement lifecycle, cancellations, payments, billing adjustments; metering dedupe/allocations/RegisterUsage/ResolveCustomer; entitlement region/filter); shared `MarketplaceState` catalog entities.
+  - 01-30: Marketplace A under `/_marketplace`: Catalog change sets (atomic apply; FAILED on bad change), entities/assessments/resource policies/tags; Discovery search/facets/listings/offers; Deployment parameter + /tags; Reporting dashboard. S3 Vectors tagging verified via `/tags/{arn}` (01-42 removed its /TagResource route).
+- File map: done 01-19..01-32 (see each `NN-SUMMARY.md`); pending 01-33..01-43.
+- Remaining steps: apply 01-33 .. 01-41, 01-43.
+- Gates last seen: cargo build 0 warnings; cargo test --bin laws 366 passed; smoke 121 PASS ALL PASS (`.paul/runs/full30.txt`, `.paul/runs/smoke30.txt`).
+- State lives in `.paul/STATE.md` (resume file `.paul/phases/01-api-parity/01-33-PLAN.md`) and `.paul/HUNGRY.md` (pass 6).

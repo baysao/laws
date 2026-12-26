@@ -1,0 +1,15 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 12.37s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 10 tests
+test services::observabilityadmin::tests::get_before_start_is_resource_not_found ... ok
+test services::observabilityadmin::tests::managed_view_id_is_stable_and_region_specific ... ok
+test services::observabilityadmin::tests::stopping_never_started_is_stopped_and_not_found_after ... ok
+test services::observabilityadmin::tests::each_region_has_its_own_feature ... ok
+test services::observabilityadmin::tests::get_after_start_is_running_with_the_view ... ok
+test services::observabilityadmin::tests::starting_twice_keeps_one_view ... ok
+test services::observabilityadmin::tests::start_answers_accepted_running_and_the_managed_view ... ok
+test services::observabilityadmin::tests::get_after_stop_is_stopped has been running for over 60 seconds
+test services::observabilityadmin::tests::restarting_after_stop_reads_the_same_view_back has been running for over 60 seconds
+test services::observabilityadmin::tests::stop_answers_accepted_stopped_without_the_view has been running for over 60 seconds
