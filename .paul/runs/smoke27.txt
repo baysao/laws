@@ -1,0 +1,233 @@
+PASS POST /identities/CreateWorkloadIdentity 201
+PASS identity create name
+PASS identity create arn
+PASS identity create urls
+PASS identity create omits createdAt
+PASS POST /identities/CreateWorkloadIdentity 409
+PASS identity duplicate message
+PASS POST /identities/GetWorkloadIdentity 200
+PASS identity get times
+PASS POST /identities/UpdateWorkloadIdentity 200
+PASS identity update url
+PASS POST /identities/ListWorkloadIdentities 200
+PASS identity list name
+PASS POST /identities/ListWorkloadIdentities 400
+PASS POST /identities/CreateWorkloadIdentity 400
+PASS POST /identities/CreateApiKeyCredentialProvider 201
+PASS api key create arn
+PASS api key create secret arn
+PASS api key create json key
+PASS api key create hides secret
+PASS api key create omits createdTime
+PASS POST /identities/CreateApiKeyCredentialProvider 409
+PASS api key duplicate message
+PASS POST /identities/GetApiKeyCredentialProvider 200
+PASS api key get secret arn
+PASS api key get times
+PASS api key get hides secret
+PASS POST /identities/ListApiKeyCredentialProviders 200
+PASS api key list entry
+PASS api key list arn
+PASS api key list hides secret
+PASS POST /identities/UpdateApiKeyCredentialProvider 200
+PASS api key update external arn
+PASS api key update json key
+PASS api key update hides new secret
+PASS api key update hides old secret
+PASS POST /identities/CreateApiKeyCredentialProvider 400
+PASS POST /identities/CreateApiKeyCredentialProvider 400
+PASS POST /identities/DeleteApiKeyCredentialProvider 204
+PASS POST /identities/GetApiKeyCredentialProvider 404
+PASS api key not found message
+PASS POST /identities/CreateOauth2CredentialProvider 201
+PASS oauth create arn
+PASS oauth create callback
+PASS oauth create secret arn
+PASS oauth create output
+PASS oauth create clientId
+PASS oauth create status
+PASS oauth create hides secret
+PASS oauth create omits createdTime
+PASS oauth create omits vendor
+PASS POST /identities/GetOauth2CredentialProvider 200
+PASS oauth get vendor
+PASS oauth get secret arn
+PASS oauth get hides secret
+PASS POST /identities/ListOauth2CredentialProviders 200
+PASS oauth list entry
+PASS oauth list vendor
+PASS oauth list hides secret
+PASS POST /identities/UpdateOauth2CredentialProvider 200
+PASS oauth update clientId
+PASS oauth update hides new secret
+PASS oauth update hides old secret
+PASS POST /identities/CreateOauth2CredentialProvider 400
+PASS POST /identities/CreateOauth2CredentialProvider 400
+PASS POST /identities/CreateOauth2CredentialProvider 400
+PASS POST /identities/CreateOauth2CredentialProvider 400
+PASS POST /identities/CreateOauth2CredentialProvider 201
+PASS oauth custom metadata
+PASS POST /identities/DeleteOauth2CredentialProvider 204
+PASS POST /identities/DeleteOauth2CredentialProvider 204
+PASS POST /identities/GetOauth2CredentialProvider 404
+PASS POST /harnesses 201
+PASS harness create version
+PASS harness create status
+PASS harness default apiFormat
+PASS harness default systemPrompt
+PASS harness default truncation
+PASS harness runtime name
+PASS harness runtime lifecycle
+PASS harness runtime network
+PASS POST /harnesses/ 201
+PASS harness clientToken replay
+PASS POST /harnesses 409
+PASS harness duplicate message
+PASS PATCH /harnesses/h1-K2nvZDCXs2 200
+PASS harness patch version 2
+PASS harness patch maxTokens
+PASS harness patch memory
+PASS harness patch env idle
+PASS harness patch keeps runtime id
+PASS GET /harnesses/h1-K2nvZDCXs2?harnessVersion=1 200
+PASS harness v1 has no maxTokens
+PASS harness v1 unchanged
+PASS GET /harnesses/h1-K2nvZDCXs2 200
+PASS harness current v2
+PASS GET /harnesses/h1-K2nvZDCXs2/ 200
+PASS harness current slash
+PASS GET /harnesses 200
+PASS harness list entry
+PASS harness list version
+PASS GET /harnesses/ 200
+PASS harness list slash
+PASS GET /harnesses/h1-K2nvZDCXs2/versions 200
+PASS harness versions order
+PASS POST /harnesses 400
+PASS POST /harnesses 400
+PASS POST /harnesses 400
+PASS GET /harnesses/h1-K2nvZDCXs2?harnessVersion=9 404
+PASS DELETE /harnesses/h1-K2nvZDCXs2 200
+PASS harness delete status
+PASS GET /harnesses/h1-K2nvZDCXs2/ 404
+PASS POST /memories/create 202
+PASS memory active
+PASS memory expiry
+PASS memory description
+PASS memory id
+PASS memory epoch timestamps
+PASS PUT /memories/MyMemory-8RUHydL5jU/update 400
+PASS GET /memories/MyMemory-8RUHydL5jU/details 200
+PASS memory refused update keeps description
+PASS memory refused update keeps expiry
+PASS PUT /memories/MyMemory-8RUHydL5jU/update 202
+PASS memory update description
+PASS memory update expiry
+PASS GET /memories/MyMemory-8RUHydL5jU/details 200
+PASS memory get name
+PASS POST /memories/ 200
+PASS memory list entry
+PASS POST /memories 200
+PASS memory list no slash
+PASS POST /memories/create 400
+PASS POST /memories/create 400
+PASS POST /memories/create 400
+PASS GET /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:memory/MyMemory-8RUHydL5jU 200
+PASS memory initial tag
+PASS POST /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:memory/MyMemory-8RUHydL5jU 204
+PASS GET /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:memory/MyMemory-8RUHydL5jU 200
+PASS memory tag added
+PASS DELETE /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:memory/MyMemory-8RUHydL5jU?tagKeys=env 204
+PASS GET /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:memory/MyMemory-8RUHydL5jU 200
+PASS memory tag removed
+PASS DELETE /memories/MyMemory-8RUHydL5jU/delete?clientToken=mem-del-token 202
+PASS memory delete status
+PASS DELETE /memories/MyMemory-8RUHydL5jU/delete?clientToken=mem-del-token 202
+PASS memory delete replay
+PASS GET /memories/MyMemory-8RUHydL5jU/details 404
+PASS memory not found message
+PASS GET /browsers/aws.browser.v1 200
+PASS system browser arn
+PASS system browser network
+PASS DELETE /browsers/aws.browser.v1 400
+PASS system browser delete message
+PASS GET /code-interpreters/aws.codeinterpreter.v1 200
+PASS system interpreter arn
+PASS system interpreter network
+PASS DELETE /code-interpreters/aws.codeinterpreter.v1 400
+PASS system interpreter delete message
+PASS PUT /browsers 202
+PASS browser create arn
+PASS browser create status
+PASS PUT /browsers 202
+PASS browser clientToken replay
+PASS PUT /browsers 409
+PASS browser duplicate message
+PASS PUT /browsers 400
+PASS PUT /browsers 400
+PASS PUT /browsers 400
+PASS GET /browsers/smoke_browser-FL9OejPpyy 200
+PASS browser get arn
+PASS browser get hides clientToken
+PASS browser get hides tags
+PASS POST /browsers 200
+PASS browser list system
+PASS browser list custom
+PASS POST /browsers?type=SYSTEM 200
+PASS browser list system only
+PASS POST /browsers?type=OTHER 400
+PASS DELETE /browsers/smoke_browser-FL9OejPpyy?clientToken=client-token-123456789012345678901234 202
+PASS browser delete status
+PASS DELETE /browsers/smoke_browser-FL9OejPpyy?clientToken=client-token-123456789012345678901234 202
+PASS browser delete replay
+PASS GET /browsers/smoke_browser-FL9OejPpyy 404
+PASS browser not found message
+PASS PUT /code-interpreters 202
+PASS interpreter create arn
+PASS PUT /code-interpreters 409
+PASS interpreter duplicate message
+PASS PUT /code-interpreters 400
+PASS GET /code-interpreters/smoke_ci-tZP9MMDpbk 200
+PASS interpreter get name
+PASS POST /code-interpreters 200
+PASS interpreter list system
+PASS interpreter list custom
+PASS DELETE /code-interpreters/smoke_ci-tZP9MMDpbk 202
+PASS interpreter delete status
+PASS GET /code-interpreters/smoke_ci-tZP9MMDpbk 404
+PASS interpreter not found message
+PASS PUT /browser-profiles 200
+PASS profile create arn
+PASS profile create status
+PASS PUT /browser-profiles 409
+PASS profile duplicate message
+PASS GET /browser-profiles/smoke_profile-DAL1f6GBgy 200
+PASS profile get name
+PASS POST /browser-profiles?maxResults=10 200
+PASS profile list entry
+PASS POST /browser-profiles 200
+PASS profile list filters name
+PASS POST /browser-profiles 400
+PASS DELETE /browser-profiles/smoke_profile-DAL1f6GBgy 200
+PASS profile delete status
+PASS GET /browser-profiles/smoke_profile-DAL1f6GBgy 404
+PASS profile not found message
+PASS PUT /runtimes/ 202
+PASS PUT /resourcepolicy/arn:aws:bedrock-agentcore:us-east-1:000000000000:runtime/policy_agent-bZo6eLDdjM 201
+PASS policy put value
+PASS GET /resourcepolicy/arn:aws:bedrock-agentcore:us-east-1:000000000000:runtime/policy_agent-bZo6eLDdjM 200
+PASS policy get value
+PASS PUT /resourcepolicy/arn:aws:bedrock-agentcore:us-east-1:000000000000:runtime/policy_agent-bZo6eLDdjM 400
+PASS DELETE /resourcepolicy/arn:aws:bedrock-agentcore:us-east-1:000000000000:runtime/policy_agent-bZo6eLDdjM 204
+PASS GET /resourcepolicy/arn:aws:bedrock-agentcore:us-east-1:000000000000:runtime/policy_agent-bZo6eLDdjM 404
+PASS policy not found message
+PASS POST /harnesses 201
+PASS POST /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:harness/tagh-iJBLKHQSVm 204
+PASS GET /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:harness/tagh-iJBLKHQSVm 200
+PASS harness tag added
+PASS DELETE /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:harness/tagh-iJBLKHQSVm?tagKeys=team 204
+PASS GET /tags/arn:aws:bedrock-agentcore:us-east-1:000000000000:harness/tagh-iJBLKHQSVm 200
+PASS harness tag removed
+PASS GET /tags/arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/ghost 404
+PASS foreign memory tag 404
+ALL PASS

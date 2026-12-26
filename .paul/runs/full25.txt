@@ -1,0 +1,25 @@
+test services::transcribe::tests::unknown_arn_is_not_found ... ok
+test services::transcribe::tests::tag_round_trip_on_job ... ok
+test services::transcribe::tests::vocabulary_lifecycle ... ok
+test services::waf::tests::ac3_disassociation_is_idempotent_and_unknown_acls_list_empty ... ok
+test services::waf::tests::ac4_deleting_an_associated_web_acl_is_refused ... ok
+test services::waf::tests::ac2_a_second_association_replaces_the_first ... ok
+test services::waf::tests::ac5_a_logging_configuration_round_trips_and_is_scoped ... ok
+test services::waf::tests::ac1_an_associated_web_acl_resolves_back ... ok
+test services::waf::tests::capacity_is_a_number_and_duplicate_names_are_refused ... ok
+test services::waf::tests::ac6_a_permission_policy_attaches_to_a_rule_group_only ... ok
+test services::waf::tests::ac7_the_logging_listing_paginates ... ok
+test services::waf::tests::create_time_tags_are_readable_by_arn ... ok
+test services::waf::tests::delete_removes_an_unassociated_web_acl ... ok
+test services::waf::tests::ip_addresses_are_cidr_validated ... ok
+test services::waf::tests::lock_tokens_guard_updates ... ok
+test services::waf::tests::regex_sets_and_rule_groups_follow_the_same_lifecycle ... ok
+test services::waf::tests::scope_is_validated_and_separates_namespaces ... ok
+test services::waf::tests::web_acl_round_trips_every_field ... ok
+test services::waf::tests::tags_work_on_all_four_kinds_and_enforce_the_contract ... ok
+test router_tests::s3_keeps_its_bucket_names ... ok
+test services::resourcegroups::tests::s3_requests_pass_through_unchanged ... ok
+test router_tests::contested_paths_follow_the_signature ... ok
+
+test result: ok. 326 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+

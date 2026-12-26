@@ -1,0 +1,11 @@
+   Compiling laws v1.2.0 (/app/laws)
+warning: unused dependency `tempfile`
+  --> Cargo.toml:35:1
+   |
+35 | tempfile = "3"
+   | ^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tempfile`
+warning: `laws` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 00s

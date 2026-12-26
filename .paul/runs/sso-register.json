@@ -1,0 +1,1 @@
+{"clientName":"laws-cli","clientType":"public","scopes":["sso:account:access"],"grantTypes":["urn:ietf:params:oauth:grant-type:device_code","refresh_token"]}

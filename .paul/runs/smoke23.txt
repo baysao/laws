@@ -1,0 +1,65 @@
+PASS POST /CreateIndex [eu-west-1] 200
+PASS index ARN shape arn:aws:resource-explorer-2:eu-west-1:000000000000:index/5fca3adf-71fc-4e6e-a383-9e9f91a10924
+PASS POST /CreateIndex [eu-west-1] 409
+PASS POST /GetIndex [eu-west-1] 200
+PASS POST /ListIndexes [eu-west-1] 200
+PASS POST /DeleteIndex [eu-west-1] 200
+PASS POST /GetIndex [eu-west-1] 404
+PASS POST /CreateIndex [us-west-2] 200
+PASS POST /UpdateIndexType [us-west-2] 409
+PASS POST /CreateView [eu-west-1] 200
+PASS POST /GetView [eu-west-1] 200
+PASS POST /ListViews [eu-west-1] 200
+PASS POST /AssociateDefaultView [eu-west-1] 200
+PASS POST /GetDefaultView [eu-west-1] 200
+PASS POST /UpdateView [eu-west-1] 200
+PASS POST /BatchGetView [eu-west-1] 200
+PASS POST /DeleteView [eu-west-1] 200
+PASS POST /GetDefaultView [eu-west-1] 200
+PASS POST /GetView [eu-west-1] 404
+PASS POST /tags/arn:aws:resource-explorer-2:us-west-2:000000000000:index/7ba96f8b-3503-41d3-bed8-13e05af91c58 [us-west-2] 200
+PASS GET /tags/arn:aws:resource-explorer-2:us-west-2:000000000000:index/7ba96f8b-3503-41d3-bed8-13e05af91c58 [us-west-2] 200
+PASS POST /GetIndex [us-west-2] 200
+PASS DELETE /tags/arn:aws:resource-explorer-2:us-west-2:000000000000:index/7ba96f8b-3503-41d3-bed8-13e05af91c58?tagKeys=env [us-west-2] 200
+PASS GET /tags/arn:aws:resource-explorer-2:us-west-2:000000000000:index/7ba96f8b-3503-41d3-bed8-13e05af91c58 [us-west-2] 200
+PASS TagResources 200
+PASS TagResources 200
+PASS TagResources 200
+PASS POST /Search [us-east-1] 200
+PASS service filter excludes sns
+PASS service filter excludes ec2
+PASS POST /Search [us-east-1] 200
+PASS tag filter excludes prod resource
+PASS POST /Search [us-east-1] 200
+PASS negated filter excludes prod resource
+PASS POST /Search [us-east-1] 200
+PASS POST /ListResources [us-east-1] 200
+PASS list resources excludes sqs
+PASS POST /Search [us-east-1] 200
+PASS POST /Search [us-east-1] 200
+PASS paging visits each resource once
+PASS second page is the last
+PASS POST /CreateView [us-east-1] 200
+PASS POST /Search [us-east-1] 400
+PASS POST /CreateView [us-east-1] 200
+PASS POST /Search [us-east-1] 200
+PASS POST /Search [ap-south-1] 401
+PASS POST /StartTelemetryEnrichment [us-east-1] 202
+PASS managed view ARN from status
+PASS POST /ListManagedViews [us-east-1] 200
+PASS POST /GetManagedView [us-east-1] 200
+PASS POST /ListServiceViews [us-east-1] 200
+PASS POST /GetServiceView [us-east-1] 404
+PASS POST /ListStreamingAccessForServices [us-east-1] 200
+PASS POST /GetAccountLevelServiceConfiguration [us-east-1] 200
+PASS POST /ListIndexesForMembers [us-east-1] 200
+PASS POST /ListSupportedResourceTypes [us-east-1] 200
+PASS POST /GetServiceIndex [us-east-1] 200
+PASS POST /ListServiceIndexes [us-east-1] 200
+PASS POST /ListServiceIndexes [us-east-1] 200
+PASS POST /CreateResourceExplorerSetup [eu-central-1] 200
+PASS POST /GetResourceExplorerSetup [eu-central-1] 200
+PASS setup steps succeeded
+PASS POST /DeleteResourceExplorerSetup [eu-central-1] 200
+PASS POST /GetResourceExplorerSetup [eu-central-1] 200
+ALL PASS

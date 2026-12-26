@@ -1,0 +1,25 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 3m 23s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::resourceexplorer2::tests::search_respects_query_and_view_filters ... FAILED
+
+failures:
+
+---- services::resourceexplorer2::tests::search_respects_query_and_view_filters stdout ----
+
+thread 'services::resourceexplorer2::tests::search_respects_query_and_view_filters' (60804) panicked at src\services\resourceexplorer2.rs:2659:9:
+assertion `left == right` failed
+  left: ["arn:aws:ec2:us-east-1:000000000000:instance/i-123", "arn:aws:resource-groups:us-east-1:000000000000:group/MyApp/abcdef", "arn:aws:sns:us-east-1:000000000000:alerts", "arn:aws:sqs:us-east-1:000000000000:orders"]
+ right: ["arn:aws:sqs:us-east-1:000000000000:orders"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::resourceexplorer2::tests::search_respects_query_and_view_filters
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--bin laws`
+EXIT:101

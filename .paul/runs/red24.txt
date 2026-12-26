@@ -1,0 +1,23 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 2m 44s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::payment_cryptography::tests::material_operations_never_return_bytes ... FAILED
+
+failures:
+
+---- services::payment_cryptography::tests::material_operations_never_return_bytes stdout ----
+
+thread 'services::payment_cryptography::tests::material_operations_never_return_bytes' (60704) panicked at src\services\payment_cryptography.rs:3367:28:
+ExportKey Tr31KeyBlock: Object {"WrappedKey": Object {"KeyMaterial": String(""), "WrappedKeyMaterialFormat": String("TR31_KEY_BLOCK")}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::payment_cryptography::tests::material_operations_never_return_bytes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 311 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`
+EXIT:101

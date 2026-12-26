@@ -1,0 +1,26 @@
+Plan 01-39 must-not-break evidence. Host 103.93.92.38, 2026-12-26.
+
+Sentence: If a cluster's instance can be deleted alone, the cluster state no longer matches its members.
+Check: cargo test timestream_influxdb::tests::cluster_members_follow_their_cluster
+
+GREEN run (working tree /app/laws, CARGO_TARGET_DIR=/app/laws-target)
+  cargo test timestream_influxdb:: -> exit 0
+  test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 435 filtered out
+  cargo test (full) -> exit 0, 446 passed; 0 failed
+
+RED run (planted defect: the membership check dropped in DeleteDbInstance)
+  The defect was planted in a throwaway copy, never in the working tree:
+    mkdir /tmp/laws-red-0139 && (cd /app/laws && tar --exclude=./target --exclude=./git -cf - . | (cd /tmp/laws-red-0139 && tar -xf -))
+    # the copy is the uncommitted tree, HEAD alone does not hold this code
+    sed -i '/^    require_removable(&instance)?;$/d' /tmp/laws-red-0139/src/services/timestream_influxdb.rs
+    cd /tmp/laws-red-0139 && CARGO_TARGET_DIR=/tmp/laws-red-0139-target cargo test --offline timestream_influxdb::tests::cluster_members_follow_their_cluster
+  Exit code: 101
+  test services::timestream_influxdb::tests::cluster_members_follow_their_cluster ... FAILED
+  thread 'services::timestream_influxdb::tests::cluster_members_follow_their_cluster' panicked at src/services/timestream_influxdb.rs:2376:87:
+  called `Result::unwrap_err()` on an `Ok` value: Object {"allocatedStorage": Number(20), "arn": String("arn:aws:timestream-influxdb:us-east-1:000000000000:db-instance/f615ca07dc"), ... "dbClusterId": String("9636863679"), ...
+  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 445 filtered out; finished in 0.01s
+
+  Line 2376 is the DeleteDbInstance call on a member that expects ConflictException; with the check gone
+  the delete succeeds and the test fails there.
+  Afterwards /tmp/laws-red-0139 and /tmp/laws-red-0139-target were removed, and the working tree
+  (local and /app/laws) still has `require_removable(&instance)?;` at src/services/timestream_influxdb.rs:1353.

@@ -1,0 +1,11 @@
+green-at: e3cfb53b33673108e02555c98aea703a836faac5
+covers: src/services/redshift_data.rs
+    Finished `test` profile [unoptimized] target(s) in 2.20s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::redshift_data::tests::no_statement_is_ever_reported_finished ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 398 filtered out; finished in 0.14s
+
+exit 0

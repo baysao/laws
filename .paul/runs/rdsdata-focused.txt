@@ -1,0 +1,13 @@
+justrust: reflink probe failed; isolated build slots cannot be seeded or refreshed (no artifact copies)
+error: unexpected argument ';' found
+
+Usage: cargo.exe test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+For more information, try '--help'.
+
+justrust: FAILED (exit 1) [your code: cargo rejected the command] in 0.2s
+  time    startup 0.22s | compile 0.00s
+  units   0 compiled (0 local, 0 deps, 0 build scripts), 0 fresh
+  cpu     0.2s total, avg 0.8/peak 0.6 of 8 cores; others used 7.8 cores
+  memory  peak 8 MB build, 0 MB largest rustc, 1.5 GB free; stalls not measured (no PSI on this machine)
+  waste   none detected
+  more    `justrust log 20261225-020247940-55612` full output, `justrust show 20261225-020247940-55612` full profile

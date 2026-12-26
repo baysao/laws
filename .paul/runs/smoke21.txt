@@ -1,0 +1,20 @@
+PASS ListInstances 200
+PASS CreatePermissionSet 200
+PASS CreateAccountAssignment 200
+PASS POST /client/register 200
+PASS POST /device_authorization 200
+PASS GET /device?user_code=8590-947E&principal_id=8c1f2b7e-0000-0000-0000-000000000001 200
+PASS POST /token 200
+PASS GET /assignment/accounts 200
+PASS GET /assignment/roles?account_id=111122223333 200
+PASS GET /federation/credentials?account_id=111122223333&role_name=PortalAdmin 200
+PASS accessKeyId shape
+PASS secretAccessKey shape
+PASS sessionToken shape
+PASS expiration epoch milliseconds
+PASS GET /federation/credentials?account_id=111122223333&role_name=Missing 404
+PASS GET /assignment/accounts 401
+PASS GET /assignment/accounts 401
+PASS POST /logout 200
+PASS GET /assignment/accounts 401
+ALL PASS

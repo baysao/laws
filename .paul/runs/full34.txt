@@ -1,0 +1,6 @@
+test services::waf::tests::tags_work_on_all_four_kinds_and_enforce_the_contract ... ok
+test services::resourcegroups::tests::s3_requests_pass_through_unchanged ... ok
+test router_tests::contested_paths_follow_the_signature ... ok
+
+test result: ok. 399 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+

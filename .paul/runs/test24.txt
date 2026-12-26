@@ -1,0 +1,31 @@
+    Blocking waiting for file lock on artifact directory
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 3m 20s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 6 tests
+test services::payment_cryptography::tests::request_shapes_validate_before_operations ... ok
+test services::payment_cryptography::tests::key_rules_refuse_bad_algorithm_and_class ... FAILED
+test services::payment_cryptography::tests::material_operations_never_return_bytes ... ok
+test services::payment_cryptography::tests::key_lifecycle_delete_restore_stop_start ... ok
+test services::payment_cryptography::tests::alias_lifecycle_and_conflict ... ok
+test services::payment_cryptography::tests::tags_policies_replication_and_mpa ... ok
+
+failures:
+
+---- services::payment_cryptography::tests::key_rules_refuse_bad_algorithm_and_class stdout ----
+
+thread 'services::payment_cryptography::tests::key_rules_refuse_bad_algorithm_and_class' (17352) panicked at src\services\payment_cryptography.rs:3285:9:
+assertion `left == right` failed
+  left: "KeyAlgorithm 'RSA_2048' is an asymmetric algorithm, so the key is a ASYMMETRIC_KEY_PAIR or a PUBLIC_KEY and not a SYMMETRIC_KEY"
+ right: "KeyAlgorithm 'RSA_2048' is an asymmetric algorithm, so the key is an ASYMMETRIC_KEY_PAIR or a PUBLIC_KEY and not a SYMMETRIC_KEY"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::payment_cryptography::tests::key_rules_refuse_bad_algorithm_and_class
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 306 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--bin laws`
+EXIT:101

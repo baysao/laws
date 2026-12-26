@@ -1,0 +1,10 @@
+HTTP/1.1 400 Bad Request
+content-type: application/json
+x-amzn-errortype: AuthorizationPendingException
+vary: origin, access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+access-control-expose-headers: *
+content-length: 87
+date: Thu, 24 Dec 2026 03:45:26 GMT
+
+{"error":"authorization_pending","error_description":"Device authorization is pending"}

@@ -1,0 +1,31 @@
+Plan 01-39 full test evidence. Host 103.93.92.38, tree /app/laws, 2026-12-26.
+
+1) Module tests
+Command: export PATH=/home/victortran/.cargo/bin:$PATH && cd /app/laws && CARGO_TARGET_DIR=/app/laws-target cargo test timestream_influxdb::
+Exit code: 0
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 435 filtered out
+No warning in that run.
+
+2) Full suite
+Command: export PATH=/home/victortran/.cargo/bin:$PATH && cd /app/laws && CARGO_TARGET_DIR=/app/laws-target cargo test
+Exit code: 0
+Key lines of the output:
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.17s
+     Running unittests src/main.rs (/app/laws-target/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+test result: ok. 446 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+446 passed, 0 failed. 446 = 435 earlier tests + the 11 tests of src/services/timestream_influxdb.rs.
+The timestream_influxdb lines that end in `ok` in the output: 11.
+
+The 11 module tests:
+  create_answers_creating_and_a_later_read_shows_available        (AC-1)
+  second_create_of_the_same_name_is_a_conflict                   (AC-2)
+  deleting_a_cluster_member_is_refused_and_the_member_remains     (AC-3)
+  restore_gives_a_new_instance_with_the_source_settings          (AC-4)
+  password_never_appears_in_a_response                            (AC-5)
+  cluster_members_follow_their_cluster                            (must-not-break)
+  tags_round_trip_and_the_limit                                   (max tags message)
+  parameter_groups_create_get_list_and_engine_rules
+  update_and_reboot_report_the_working_status_and_store_available
+  validation_messages_follow_the_upstream_text
+  lists_page_and_filter

@@ -1,0 +1,20 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 1m 21s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 11 tests
+test services::sso::tests::legacy_permission_set_rows_still_load ... ok
+test services::sso::tests::issuer_client_token_is_idempotent ... ok
+test services::sso::tests::instance_arn_is_validated ... ok
+test services::sso::tests::issuer_update_cannot_change_issuer_url ... ok
+test services::sso::tests::permission_set_arns_use_the_documented_shape ... ok
+test services::sso::tests::permission_sets_enabled_cannot_be_disabled ... ok
+test services::sso::tests::bootstrap_instance_is_listed_and_stable ... ok
+test services::sso::tests::access_control_configuration_round_trips ... ok
+test services::sso::tests::untag_rejects_an_empty_key_list ... ok
+test services::sso::tests::regions_follow_the_instance ... ok
+test services::sso::tests::tags_follow_the_change_and_unknown_arns_are_not_found ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 260 filtered out; finished in 0.01s
+
+EXIT=0

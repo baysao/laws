@@ -1,0 +1,192 @@
+PASS ListNamespaces 200
+PASS ListWorkgroups 200
+PASS ListSnapshots 200
+PASS GetNamespace 400
+PASS missing namespace message
+PASS GetWorkgroup 400
+PASS missing workgroup message
+PASS ListNamespaces 400
+PASS page bounds message
+PASS ListNamespaces 400
+PASS invalid token message
+PASS CreateNamespace 400
+PASS CreateNamespace 400
+PASS reserved word message
+PASS GetNamespace 400
+PASS shape required message
+PASS CreateNamespace 200
+PASS create namespace hides password
+PASS create namespace hides password field
+PASS namespace arn shape
+PASS namespace defaults
+PASS namespace db default
+PASS namespace iam roles empty
+PASS namespace log exports empty
+PASS CreateNamespace 400
+PASS duplicate namespace message
+PASS GetNamespace 200
+PASS get namespace hides password
+PASS get namespace hides password field
+PASS ListNamespaces 200
+PASS list namespaces hides password
+PASS list namespaces hides password field
+PASS list namespaces creation date
+PASS CreateNamespace 200
+PASS managed admin username
+PASS managed hides password field
+PASS CreateNamespace 400
+PASS managed password conflict message
+PASS CreateNamespace 400
+PASS secret key requires managed message
+PASS UpdateNamespace 400
+PASS update managed password conflict
+PASS UpdateNamespace 400
+PASS disable managed password required
+PASS UpdateNamespace 200
+PASS disable managed clears secret
+PASS UpdateNamespace 200
+PASS update default role
+PASS update log exports
+PASS UpdateNamespace 400
+PASS bad log export message
+PASS CreateNamespace 400
+PASS bad db name message
+PASS CreateWorkgroup 200
+PASS workgroup arn shape
+PASS workgroup base capacity
+PASS workgroup max capacity
+PASS workgroup port
+PASS workgroup public
+PASS workgroup endpoint
+PASS workgroup parameters
+PASS workgroup target
+PASS CreateWorkgroup 400
+PASS duplicate workgroup message
+PASS CreateWorkgroup 400
+PASS namespace already has workgroup message
+PASS CreateWorkgroup 400
+PASS bad port message
+PASS CreateWorkgroup 400
+PASS bad track message
+PASS CreateWorkgroup 400
+PASS bad target message
+PASS CreateWorkgroup 400
+PASS bad config message
+PASS GetWorkgroup 200
+PASS UpdateWorkgroup 200
+PASS update workgroup base capacity
+PASS update workgroup track kept
+PASS CreateWorkgroup 200
+{"workgroup":{"baseCapacity":128,"configParameters":[],"creationDate":"2026-12-24T10:31:46.924Z","endpoint":{"address":"localhost","port":5439},"enhancedVpcRouting":false,"extraComputeForAutomaticOptimization":false,"ipAddressType":"ipv4","namespaceName":"ns-managed","port":5439,"pricePerformanceTarget":{"status":"DISABLED"},"publiclyAccessible":false,"securityGroupIds":[],"status":"AVAILABLE","subnetIds":[],"trackName":"current","workgroupArn":"arn:aws:redshift-serverless:us-east-1:000000000000:workgroup/b4f5972e-ec89-4aba-86cb-7448f30460a7","workgroupId":"b4f5972e-ec89-4aba-86cb-7448f30460a7","workgroupName":"wg-other"}}
+PASS ListWorkgroups 200
+PASS workgroup list yields next token
+PASS ListWorkgroups 200
+PASS UpdateWorkgroup 200
+PASS pending track cleared
+PASS DeleteNamespace 400
+PASS delete namespace conflict message
+PASS GetNamespace 200
+PASS GetWorkgroup 200
+PASS GetCredentials 200
+PASS credentials expire in 900s
+PASS next refresh equals expiration
+PASS credentials password present
+PASS GetCredentials 400
+PASS duration validation message
+PASS GetCredentials 200
+PASS GetCredentials 400
+PASS GetCredentials 400
+PASS credentials db message
+PASS GetCredentials 200
+PASS default credentials are 900s
+PASS GetCredentials 400
+PASS credentials both targets message
+PASS GetCredentials 400
+PASS credentials no target message
+PASS GetCredentials 400
+PASS credentials unknown workgroup message
+PASS GetCredentials 400
+PASS ListTagsForResource 200
+PASS namespace tag key
+PASS namespace tag value
+PASS ListTagsForResource 200
+PASS workgroup tag key
+PASS TagResource 200
+{}
+PASS ListTagsForResource 200
+PASS tag resource adds
+PASS tag resource keeps
+PASS UntagResource 200
+{}
+PASS ListTagsForResource 200
+PASS untag removes key
+PASS ListTagsForResource 400
+PASS tag missing resource message
+PASS TagResource 400
+PASS tag shape value required
+PASS UntagResource 400
+PASS untag keys required
+PASS CreateSnapshot 200
+PASS snapshot arn shape
+PASS snapshot retention
+PASS snapshot remaining days
+PASS snapshot create time
+PASS snapshot hides password field
+PASS snapshot hides password
+PASS CreateSnapshot 400
+PASS duplicate snapshot message
+PASS CreateSnapshot 400
+PASS retention message
+PASS GetSnapshot 200
+PASS GetSnapshot 200
+PASS GetSnapshot 400
+PASS snapshot both identifiers message
+PASS GetSnapshot 400
+PASS snapshot bad arn message
+PASS ListSnapshots 200
+PASS snapshot list contains
+PASS snapshot list remaining days
+PASS ListTagsForResource 200
+PASS snapshot tag key
+PASS UpdateSnapshot 200
+PASS snapshot indefinite retention
+PASS RestoreFromSnapshot 200
+PASS restore snapshot name
+PASS restore owner account
+PASS restore hides password field
+PASS RestoreFromSnapshot 400
+PASS restore missing workgroup message
+PASS RestoreFromSnapshot 400
+PASS restore missing snapshot message
+PASS RestoreFromSnapshot 400
+PASS restore namespace mismatch message
+PASS RestoreTableFromSnapshot 200
+PASS table restore id shape
+PASS table restore defaults source schema
+PASS table restore defaults target db
+PASS table restore total bytes
+PASS GetTableRestoreStatus 200
+PASS table restore get id
+PASS ListTableRestoreStatus 200
+PASS table restore list contains
+PASS ListTableRestoreStatus 200
+PASS table restore filtered list
+PASS GetTableRestoreStatus 400
+PASS table restore missing message
+PASS RestoreTableFromSnapshot 400
+PASS table restore unknown source db
+PASS DeleteSnapshot 200
+{"snapshot":{"adminUsername":"renamed","kmsKeyId":"AWS_OWNED_KMS_KEY","namespaceArn":"arn:aws:redshift-serverless:us-east-1:000000000000:namespace/7309f9a9-f751-4065-8a25-a27e4425c98a","namespaceName":"ns-smoke","ownerAccount":"000000000000","snapshotArn":"arn:aws:redshift-serverless:us-east-1:000000000000:snapshot/snap-smoke","snapshotCreateTime":"2026-12-24T10:31:47.205Z","snapshotName":"snap-smoke","status":"AVAILABLE"}}
+PASS GetSnapshot 400
+PASS deleted snapshot gone
+PASS DeleteWorkgroup 200
+PASS deleted workgroup status
+PASS DeleteNamespace 200
+PASS deleted namespace status
+PASS deleted namespace hides password
+PASS GetNamespace 400
+PASS deleted namespace gone
+PASS ListNamespaces 200
+PASS BogusOperation 400
+
+ALL PASS

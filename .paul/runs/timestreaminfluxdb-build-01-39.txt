@@ -1,0 +1,23 @@
+Plan 01-39 build evidence. Host 103.93.92.38, tree /app/laws, 2026-12-26.
+Command: export PATH=/home/victortran/.cargo/bin:$PATH && cd /app/laws && CARGO_TARGET_DIR=/app/laws-target cargo build
+Exit code: 0
+
+Key lines of the output:
+   Compiling laws v1.2.0 (/app/laws)
+warning: unused dependency `tempfile`
+  --> Cargo.toml:35:1
+   |
+35 | tempfile = "3"
+   | ^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `tempfile`
+warning: `laws` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 00s
+
+Warning count: 1. It is the pre-existing manifest warning `unused dependency tempfile` (DEBT-019, Cargo.toml:35),
+which is not part of this plan. No compiler warning names src/services/timestream_influxdb.rs, src/services/mod.rs
+or src/main.rs. The verification box "cargo build gives zero warnings" is therefore not met literally; it is met
+once DEBT-019 is excluded.
+
+Binary: /app/laws-target/debug/laws (used by the smoke script).

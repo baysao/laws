@@ -1,0 +1,9 @@
+green on the real tree (build host, CARGO_TARGET_DIR=/app/laws-target)   GREEN_EXIT 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/main.rs (/app/laws-target/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+
+running 1 test
+test services::emr_containers::tests::terminal_job_states_never_change ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 417 filtered out; finished in 0.05s
+

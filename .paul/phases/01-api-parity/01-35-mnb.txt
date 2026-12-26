@@ -1,0 +1,8 @@
+
+running 2 tests
+test services::rds_data::tests::request_validation_order ... ok
+test services::rds_data::tests::no_execution_path_returns_success ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 399 filtered out; finished in 0.12s
+
+GREEN EXIT 0

@@ -1,0 +1,24 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 2m 25s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::signin::tests::code_is_single_use_and_bound_to_verifier ... FAILED
+
+failures:
+
+---- services::signin::tests::code_is_single_use_and_bound_to_verifier stdout ----
+
+thread 'services::signin::tests::code_is_single_use_and_bound_to_verifier' (35524) panicked at src\services\signin.rs:1808:9:
+assertion failed: exchange_code(&state, SAME_DEVICE_CLIENT, &code, REDIRECT,
+        &wrong_verifier).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::signin::tests::code_is_single_use_and_bound_to_verifier
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 296 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin laws`
+EXIT:101

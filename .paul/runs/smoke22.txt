@@ -1,0 +1,23 @@
+PASS authorize redirects to consent 302
+PASS consent page renders 200
+PASS consent continue redirects with code and state 302
+PASS token exchange returns credentials 200
+PASS accessKeyId shape
+PASS secretAccessKey shape
+PASS sessionToken shape
+PASS wrong verifier is refused 400
+PASS code is used up after a wrong verifier 400
+PASS consent cancel redirects with access_denied 302
+PASS denied redirect has no code
+PASS authorize refuses method S256 400
+PASS S256 request did not redirect
+PASS authorize refuses 129-character state 400
+PASS long-state request did not redirect
+PASS authorize refuses a foreign redirect 400
+PASS foreign-redirect request did not redirect
+PASS form token refresh returns expiresIn 900 200
+PASS refresh token rotated
+PASS confirmation page shows a verification code 200
+PASS confirmation page reports cancellation 400
+PASS unsupported grant is refused 400
+ALL PASS

@@ -1,0 +1,49 @@
+PASS eks cluster created
+PASS AC-1 create virtual cluster
+PASS AC-1 describe is RUNNING
+PASS AC-1 delete answers the id
+PASS AC-1 deleted cluster is TERMINATED
+PASS AC-1 deleted cluster keeps its ARN
+PASS AC-1 listed under TERMINATED
+PASS AC-1 not listed under RUNNING
+PASS AC-2 start job run
+PASS AC-2 run ARN nests under its virtual cluster
+PASS AC-2 final state is COMPLETED
+PASS AC-2 created and finished times
+PASS missing EKS cluster fails the run
+PASS AC-3 cancel is ValidationException
+PASS AC-3 message names the run and its state
+PASS AC-3 the run is still COMPLETED
+PASS AC-4 same clientToken gives the same run id
+PASS AC-4 one run is listed
+PASS AC-5 states=COMPLETED finds it
+PASS AC-5 states=FAILED leaves it out
+PASS AC-5 unknown state is ValidationException
+PASS AC-5 message is the enum the state breaks
+PASS endpoint created
+PASS endpoint is ACTIVE at once
+PASS endpoint session credentials carry a token
+PASS endpoint other credential type is refused
+PASS endpoint listed by type
+PASS endpoint deleted is TERMINATED
+PASS job template created
+PASS job template described
+PASS run started from the template
+PASS template parameter substituted
+PASS job templates listed
+PASS template parameter without a value is refused
+PASS job template deleted
+PASS security configuration created
+PASS security configuration described
+PASS virtual cluster names the security configuration
+PASS security configurations listed
+PASS security configuration deleted
+PASS tags listed empty
+PASS tags added
+PASS tags listed after add
+PASS tag removed
+PASS tags listed after remove
+PASS signed for s3 the root is a bucket
+PASS internal prefix closed
+PASS unknown virtual cluster is ResourceNotFoundException
+ALL PASS

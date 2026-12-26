@@ -1,0 +1,127 @@
+PASS AWSMPMeteringService.MeterUsage 200
+PASS metering id prefix
+PASS AWSMPMeteringService.MeterUsage 200
+PASS same usage replays same record
+PASS AWSMPMeteringService.MeterUsage 400
+PASS duplicate message
+PASS AWSMPMeteringService.MeterUsage 200
+PASS different dimension new record
+PASS AWSMPMeteringService.MeterUsage 200
+PASS AWSMPMeteringService.MeterUsage 200
+PASS client token replay same record
+PASS AWSMPMeteringService.MeterUsage 400
+PASS client token conflict message
+PASS AWSMPMeteringService.MeterUsage 400
+PASS dry run message
+PASS AWSMPMeteringService.MeterUsage 400
+PASS allocation sum message
+PASS AWSMPMeteringService.MeterUsage 200
+PASS AWSMPMeteringService.MeterUsage 400
+PASS duplicate tag set message
+PASS AWSMPMeteringService.BatchMeterUsage 200
+PASS batch duplicate record status
+PASS batch records share one id
+PASS AWSMPMeteringService.RegisterUsage 200
+PASS register usage header
+PASS register usage rotation timestamp
+PASS AWSMPMeteringService.RegisterUsage 400
+PASS register usage version message
+PASS AWSMPMeteringService.ResolveCustomer 400
+PASS resolve missing token message
+PASS AWSMPMeteringService.ResolveCustomer 200
+PASS resolve product code
+PASS resolve account is 12 digits
+PASS resolve license arn shape
+PASS AWSMPMeteringService.ResolveCustomer 200
+PASS resolve is cached
+PASS AWSMPEntitlementService.GetEntitlements 400
+PASS entitlement region message
+PASS AWSMPEntitlementService.GetEntitlements 400
+PASS entitlement product required
+PASS AWSMPEntitlementService.GetEntitlements 400
+PASS entitlement filter mutual exclusion
+PASS AWSMPEntitlementService.GetEntitlements 200
+PASS entitlement empty list
+PASS AWSMPEntitlementService.GetEntitlements 400
+PASS entitlement max results message
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 200
+PASS agreement request charge summary
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 200
+PASS agreement request client token replay
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 400
+PASS agreement client token conflict
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 400
+PASS proposal id validation
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 400
+PASS intent validation
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 400
+PASS terms validation
+PASS AWSMPCommerceService_v20200301.AcceptAgreementRequest 200
+PASS agreement id prefix
+PASS AWSMPCommerceService_v20200301.DescribeAgreement 200
+PASS describe agreement type
+PASS describe initial id
+PASS describe acceptor account
+PASS describe hides internal fields
+PASS AWSMPCommerceService_v20200301.GetAgreementTerms 200
+PASS agreement terms paged
+PASS AWSMPCommerceService_v20200301.GetAgreementEntitlements 200
+PASS agreement entitlements empty
+PASS AWSMPCommerceService_v20200301.SearchAgreements 200
+PASS search contains agreement
+PASS AWSMPCommerceService_v20200301.SearchAgreements 400
+PASS search requires agreement type
+PASS AWSMPCommerceService_v20200301.SearchAgreements 400
+PASS search sort requires proposer
+PASS AWSMPCommerceService_v20200301.DescribeAgreement 400
+PASS agreement region message
+PASS AWSMPCommerceService_v20200301.DescribeAgreement 400
+PASS agreement not found message
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 200
+PASS AWSMPCommerceService_v20200301.AcceptAgreementRequest 200
+PASS AWSMPCommerceService_v20200301.SendAgreementCancellationRequest 200
+PASS cancellation metadata
+PASS cancellation reason
+PASS AWSMPCommerceService_v20200301.GetAgreementCancellationRequest 200
+PASS get cancellation id
+PASS AWSMPCommerceService_v20200301.GetAgreementCancellationRequest 400
+PASS cancellation wrong agreement
+PASS AWSMPCommerceService_v20200301.ListAgreementCancellationRequests 200
+PASS list cancellations contains
+PASS AWSMPCommerceService_v20200301.ListAgreementCancellationRequests 400
+PASS list cancellations party type required
+PASS AWSMPCommerceService_v20200301.AcceptAgreementCancellationRequest 200
+PASS AWSMPCommerceService_v20200301.DescribeAgreement 200
+PASS accepted cancellation cancels agreement
+PASS AWSMPCommerceService_v20200301.CreateAgreementRequest 200
+PASS AWSMPCommerceService_v20200301.AcceptAgreementRequest 200
+PASS AWSMPCommerceService_v20200301.SendAgreementPaymentRequest 200
+PASS payment request charge amount
+PASS AWSMPCommerceService_v20200301.GetAgreementPaymentRequest 200
+PASS get payment id
+PASS AWSMPCommerceService_v20200301.ListAgreementPaymentRequests 200
+PASS list payments contains
+PASS AWSMPCommerceService_v20200301.AcceptAgreementPaymentRequest 200
+PASS approved payment has charge id
+PASS AWSMPCommerceService_v20200301.ListAgreementCharges 200
+PASS charges list id
+PASS charges revision
+PASS AWSMPCommerceService_v20200301.SendAgreementPaymentRequest 200
+PASS AWSMPCommerceService_v20200301.RejectAgreementPaymentRequest 200
+PASS AWSMPCommerceService_v20200301.BatchCreateBillingAdjustmentRequest 200
+PASS billing adjustment id
+PASS AWSMPCommerceService_v20200301.GetBillingAdjustmentRequest 200
+PASS get adjustment pending
+PASS AWSMPCommerceService_v20200301.GetBillingAdjustmentRequest 400
+PASS adjustment wrong agreement
+PASS AWSMPCommerceService_v20200301.ListBillingAdjustmentRequests 200
+PASS list adjustments contains
+PASS AWSMPCommerceService_v20200301.BatchCreateBillingAdjustmentRequest 400
+PASS billing entries required
+PASS AWSMPCommerceService_v20200301.ListAgreementInvoiceLineItems 200
+PASS invoice summaries empty
+PASS AWSMPCommerceService_v20200301.UpdatePurchaseOrders 200
+PASS AWSMPCommerceService_v20200301.CancelAgreement 200
+PASS AWSMPCommerceService_v20200301.DescribeAgreement 200
+
+ALL PASS

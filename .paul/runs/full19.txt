@@ -1,0 +1,10 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `dev` profile [unoptimized] target(s) in 2m 13s
+---full tests---
+test services::waf::tests::web_acl_round_trips_every_field ... ok
+test services::waf::tests::tags_work_on_all_four_kinds_and_enforce_the_contract ... ok
+test router_tests::contested_paths_follow_the_signature ... ok
+
+test result: ok. 277 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+EXIT=0

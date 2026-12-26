@@ -1,0 +1,9 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 1m 55s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::resourcegroups::tests::s3_requests_pass_through_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 248 filtered out; finished in 0.03s
+

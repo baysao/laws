@@ -105,7 +105,7 @@ origin = "01-10 deferrals"
 owner = "agent"
 trigger = "event:signer-real-signing-backend"
 check = { type = "text_present", path = "src/services/signer.rs", pattern = "fn sign_artifact" }
-note = "floci never signs either, so StartSigningJob records a Failed job with a statusReason and no signedObject. If anything downstream needs status Succeeded with a real signature, add the backend here and move the job to Succeeded with signedObject set."
+note = "floci signs nothing real either, so StartSigningJob records a Failed job with a statusReason and no signedObject. If anything downstream needs status Succeeded with a real signature, add the backend here and move the job to Succeeded with signedObject set. Correction (01-42, 2026-12-26): floci has an opt-in, `floci.services.signer.mock-signing-jobs=true`, that yields `Succeeded`, and it refuses to revoke a job that is not `Succeeded`; laws permits revoking any known job."
 
 [[debt]]
 id = "DEBT-010"
@@ -134,8 +134,9 @@ kind = "tech"
 origin = "01-15 deferrals"
 owner = "agent"
 trigger = "event:ec2-launch-reaches-running"
+status = "done"
 check = { type = "text_present", path = "src/services/ec2.rs", pattern = "fn launch_reaches_running" }
-note = "RunInstances stores state pending and only StartInstances moves an instance to running, so any state-gated service (ec2instanceconnect SendSSHPublicKey and later services that require a running instance) fails on a freshly launched instance. floci moves the instance to running when the container comes up. Add the pending-to-running transition on launch, or a launch-delay knob defaulting to running."
+note = "Correction (01-42, 2026-12-26): StartInstances never moved a launched instance to running; it set pending, so nothing did. Fixed in 01-42 (`launch_reaches_running`). Original note: RunInstances stores state pending and only StartInstances moves an instance to running, so any state-gated service (ec2instanceconnect SendSSHPublicKey and later services that require a running instance) fails on a freshly launched instance. floci moves the instance to running when the container comes up. Add the pending-to-running transition on launch, or a launch-delay knob defaulting to running."
 
 [[debt]]
 id = "DEBT-013"
@@ -176,3 +177,201 @@ owner = "agent"
 trigger = "event:ssooidc-iam-grants"
 check = { type = "text_present", path = "src/services/ssooidc.rs", pattern = "fn create_token_with_iam" }
 note = "01-16 ports the local-client OIDC path only. CreateTokenWithIAM's authorization_code for an application ARN, jwt-bearer and token-exchange grants need ssoadmin application, grant, trusted-token-issuer and access-scope state plus a JWKS fetch for signature verification, so the route answers unsupported_grant_type instead. 01-18 adds the ssoadmin plane that would make these meaningful."
+
+[[debt]]
+id = "DEBT-017"
+title = "Commit the 01-34 redshift data work: source, smoke script, red/green logs, PLAN and SUMMARY"
+kind = "artifact"
+origin = "01-34 unify"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git ls-files --error-unmatch src/services/redshift_data.rs .paul/phases/01-api-parity/01-34-SUMMARY.md .paul/phases/01-api-parity/01-34-mnb-red.txt .paul/phases/01-api-parity/01-34-mnb.txt .paul/runs/smoke_redshiftdata.ps1", expect = "src/services/redshift_data.rs" }
+note = "UNIFIED != LANDED: auto_commit is false, so 01-34 closed with src/services/redshift_data.rs, src/services/mod.rs, src/main.rs, the PLAN/SUMMARY, the smoke script and both red/green logs untracked or modified. Commit them before 01-35 builds on the hub files."
+status = "done"
+
+[[debt]]
+id = "DEBT-018"
+title = "Commit the 01-35 RDS Data work: source, smoke script, red/green logs, PLAN and SUMMARY"
+kind = "artifact"
+origin = "01-35 apply"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git ls-files --error-unmatch src/services/rds_data.rs .paul/phases/01-api-parity/01-35-PLAN.md .paul/phases/01-api-parity/01-35-SUMMARY.md .paul/runs/rdsdata-smoke.txt .paul/phases/01-api-parity/01-35-mnb-red.txt .paul/phases/01-api-parity/01-35-mnb.txt .paul/runs/smoke_rdsdata.ps1 .paul/runs/rdsdata-focused.txt", expect = "src/services/rds_data.rs" }
+note = "UNIFIED != LANDED: auto_commit is false, so 01-35 closed with src/services/rds_data.rs and .paul/runs/smoke_rdsdata.ps1 untracked, and src/services/mod.rs, src/main.rs, the PLAN/SUMMARY and both red/green logs modified or untracked. 01-35 was built on the still-uncommitted 01-34 hub files, against the advice in DEBT-017's note, because only the owner can commit."
+status = "done"
+
+[[debt]]
+id = "DEBT-019"
+title = "Remove the unused tempfile dependency, or use it, so cargo build reports zero warnings"
+kind = "tech"
+origin = "01-36 apply"
+owner = "agent"
+trigger = "event:cargo-manifest-edit"
+check = { type = "command", run = "grep -q tempfile Cargo.toml && ! grep -rqE 'tempfile::|use tempfile' src build.rs; test $? -ne 0", expect = "" }
+note = "cargo 1.101 on the build host reports: warning: unused dependency `tempfile` --> Cargo.toml:35:1. Cargo.toml was off limits for 01-36, so the plan's zero-warnings check is not met."
+
+[[debt]]
+id = "DEBT-020"
+title = "Commit the 01-36 EMR on EKS work: source, wiring, signed route, smoke script, red/green logs, PLAN and SUMMARY"
+kind = "artifact"
+origin = "01-36 apply"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git ls-files --error-unmatch src/services/emr_containers.rs .paul/runs/smoke_emrcontainers.sh .paul/phases/01-api-parity/01-36-PLAN.md .paul/phases/01-api-parity/01-36-SUMMARY.md .paul/phases/01-api-parity/01-36-mnb-red.txt .paul/phases/01-api-parity/01-36-mnb.txt .paul/runs/emrcontainers-smoke.txt .paul/runs/emrcontainers-full-01-36.txt src/protocol/signed_route.rs", expect = "src/services/emr_containers.rs" }
+note = "UNIFIED != LANDED: auto_commit is false. Third plan stacked on the uncommitted hub files (src/services/mod.rs, src/main.rs) after 01-34 and 01-35. src/protocol/signed_route.rs is itself untracked."
+status = "done"
+
+[[debt]]
+id = "DEBT-021"
+title = "Keep a stored EventBridge v2 policy in statement order and word tag-map violations as AWS does"
+kind = "tech"
+origin = "01-37 apply"
+owner = "agent"
+trigger = "event:eventbridgev2-policy-text-parity"
+check = { type = "command", run = "cargo test eventbridge_v2::tests::kept_policy_text_matches_floci", expect = "test result: ok" }
+note = "PutResourcePolicy keeps the right members, but laws serializes the document with sorted object keys (serde_json without preserve_order), where floci keeps each statement's elements in the order it lists them. The text a client reads back differs; the policy means the same. The wording of a TagResource and UntagResource map or list violation is also close to, not copied from, floci's form. Land it with a test that pins both against a captured floci answer."
+
+[[debt]]
+id = "DEBT-022"
+title = "Commit the 01-37 EventBridge v2 work: source, wiring, smoke script, red/green logs, PLAN and SUMMARY"
+kind = "artifact"
+origin = "01-37 apply"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git ls-files --error-unmatch src/services/eventbridge_v2.rs .paul/runs/smoke_eventbridgev2_buses.ps1 .paul/phases/01-api-parity/01-37-PLAN.md .paul/phases/01-api-parity/01-37-SUMMARY.md .paul/phases/01-api-parity/01-37-mnb-red.txt .paul/phases/01-api-parity/01-37-mnb.txt", expect = "src/services/eventbridge_v2.rs" }
+note = "UNIFIED != LANDED: auto_commit is false. Fourth plan stacked on the uncommitted hub files (src/services/mod.rs, src/main.rs) after 01-34, 01-35 and 01-36. 01-38 adds subscribers and events to this same file."
+status = "done"
+
+[[debt]]
+id = "DEBT-023"
+title = "Let PutRawEvents carry bytes that are not UTF-8, and read its JSON strictly as floci does"
+kind = "tech"
+origin = "01-38 apply"
+owner = "agent"
+trigger = "event:cbor-blobs"
+check = { type = "command", run = "cargo test eventbridge_v2_events::tests::raw_data_keeps_bytes_that_are_not_utf8", expect = "test result: ok" }
+note = "The shared CBOR reader (src/protocol/cbor.rs) decodes a byte string only as UTF-8 text, so a Data blob that is not UTF-8 is a whole-request SerializationException; cbor.rs was outside the plan. JSON entries also accept a duplicate key (serde_json keeps the last) where floci refuses one, and the reader's 64-level limit stands in for floci's 999. Land it with a test that sends non-UTF-8 Data through the real entry point."
+
+[[debt]]
+id = "DEBT-024"
+title = "Carry the universal-target index so every action's required Input members are checked"
+kind = "tech"
+origin = "01-38 apply"
+owner = "agent"
+trigger = "event:eventbridgev2-universal-target-index"
+check = { type = "command", run = "cargo test eventbridge_v2_events::tests::universal_targets_check_their_required_members", expect = "test result: ok" }
+note = "floci vendors aws/eventbridgev2-universal-targets.json and checks the required members of every aws-sdk:<service>:<action> target. laws checks only sqs:sendMessage, the one action floci delivers through; any other action is checked for its JSON shape and the calls AWS refuses. A universal target that is not sqs:sendMessage is refused afterwards anyway (requireDeliverable), with floci's message."
+
+[[debt]]
+id = "DEBT-025"
+title = "Parse JSONata expressions before a subscriber accepts them"
+kind = "tech"
+origin = "01-38 apply"
+owner = "agent"
+trigger = "event:jsonata-parser"
+check = { type = "command", run = "cargo test eventbridge_v2_events::tests::jsonata_expressions_are_parsed", expect = "test result: ok" }
+note = "laws has no JSONata evaluator. An expression is checked for its {% %} delimiters and surrounding whitespace only; an expression with a syntax error is accepted where floci refuses it with 'Invalid JSONata syntax: ...'. Needs a parser crate or a vendored evaluator, so Cargo.toml or a new module is in scope of whichever plan takes it."
+
+[[debt]]
+id = "DEBT-026"
+title = "Provision the forwarding rule of an AWS-service event source on the classic default bus"
+kind = "tech"
+origin = "01-38 apply"
+owner = "agent"
+trigger = "event:eventbridgev2-managed-rule"
+check = { type = "command", run = "cargo test eventbridge_v2_events::tests::a_service_source_provisions_its_forwarding_rule", expect = "test result: ok" }
+note = "floci puts a managed rule on the default event bus that forwards a service's events to the source's bus, and removes it on delete. The classic EventBridge service in laws has no managed rule, so a service source is stored ACTIVE (or CREATE_FAILED / UPDATE_FAILED for a pattern that cannot stand alone) and nothing is forwarded. The classic service's file was outside 01-38."
+
+[[debt]]
+id = "DEBT-027"
+title = "Move the 01-37 smoke's unknown-operation probe off ListSubscribers, which 01-38 now answers"
+kind = "artifact"
+origin = "01-38 apply"
+owner = "agent"
+trigger = "event:eventbridgev2-buses-smoke-refresh"
+check = { type = "command", run = "grep -c ListSubscribers .paul/runs/smoke_eventbridgev2_buses.ps1", expect = "0" }
+note = "smoke_eventbridgev2_buses.ps1 asserts that ListSubscribers is 400 UnsupportedOperation. 01-38 added that operation, so that check would fail if the 01-37 smoke were rerun; its record in .paul/runs/eventbridgev2-smoke.txt predates the change and still reads as it ran. The file was outside 01-38's write scope. The unit test that carried the same probe was moved to ReplayEvents."
+
+[[debt]]
+id = "DEBT-028"
+title = "Commit the 01-38 EventBridge v2 work: source, wiring, smoke script, red/green logs, SUMMARY and records"
+kind = "artifact"
+origin = "01-38 apply"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git ls-files --error-unmatch src/services/eventbridge_v2_events.rs .paul/runs/smoke_eventbridgev2_events.ps1 .paul/phases/01-api-parity/01-38-SUMMARY.md .paul/phases/01-api-parity/01-38-mnb-red.txt .paul/phases/01-api-parity/01-38-mnb.txt", expect = "src/services/eventbridge_v2_events.rs" }
+note = "UNIFIED != LANDED: auto_commit is false. Fifth plan stacked on the uncommitted hub files after 01-34..01-37; src/main.rs gained one argument and src/services/eventbridge_v2.rs is itself untracked (DEBT-022)."
+status = "done"
+
+[[debt]]
+id = "DEBT-029"
+title = "Create the READONLY InfluxDB auth-parameters secret in Secrets Manager state, as floci does, instead of only minting its ARN"
+kind = "tech"
+origin = "01-39 apply"
+owner = "agent"
+trigger = "event:timestreaminfluxdb-auth-secret"
+check = { type = "command", run = "grep -c 'fn auth_secret_is_created_in_secrets_manager' src/services/timestream_influxdb.rs", expect = "0" }
+note = "TimestreamInfluxDbService.java createAuthSecret (line 1202) calls secretsManagerService.createSecret for each instance and cluster, and the backup and restore copies carry that ARN. laws formats arn:aws:secretsmanager:{region}:{acct}:secret:READONLY-InfluxDB-auth-parameters-{id} at src/services/timestream_influxdb.rs:685 and stores nothing behind it, so a GetSecretValue on it is not found. The fix needs the Secrets Manager state shared into this service, as 01-38 did for its webhook credentials."
+
+[[debt]]
+id = "DEBT-030"
+title = "Commit the 01-39 hub lines: the timestream_influxdb field, constructor line and dispatch arm in src/main.rs, and the module line in src/services/mod.rs"
+kind = "artifact"
+origin = "01-39 apply"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git diff HEAD -- src/main.rs src/services/mod.rs | grep -c '^[+-].*timestream_influxdb'", expect = "0" }
+note = "Done 2026-12-26: landed in 28c7230. auto_commit is true, but both hub files already held uncommitted lines from plans 01-17..01-38, so the task commit was held. src/services/timestream_influxdb.rs and the smoke script are committed in 86fd106; commit 86fd106 alone does not build until these lines land with the stacked-commit split (DEBT-017/018/020/022/028)."
+status = "done"
+
+[[debt]]
+id = "DEBT-031"
+title = "Commit the 01-40 hub lines: the kinesis_analytics field, constructor line and dispatch arm in src/main.rs, and the module line in src/services/mod.rs"
+kind = "artifact"
+origin = "01-40 apply"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git diff HEAD -- src/main.rs src/services/mod.rs | grep -c '^[+-].*kinesis_analytics'", expect = "0" }
+note = "Done 2026-12-26: landed in 28c7230. auto_commit is true, but both hub files already held uncommitted lines from plans 01-17..01-39, so the task commit was held. src/services/kinesis_analytics.rs and the smoke script are committed in 22301bc, which does not build alone until these lines land with DEBT-030 and the stacked rows."
+status = "done"
+
+[[debt]]
+id = "DEBT-032"
+title = "Commit the 01-41 hub lines: the dsql field, constructor, router and nest lines in src/main.rs, the module line in src/services/mod.rs, and the dsql entry in src/protocol/signed_route.rs"
+kind = "artifact"
+origin = "01-41 apply"
+owner = "owner"
+trigger = "event:first-commit"
+check = { type = "command", run = "git diff HEAD -- src/main.rs src/services/mod.rs | grep -c '^[+-].*dsql'", expect = "0" }
+note = "Done 2026-12-26: landed in 28c7230. auto_commit is true, but both hub files already held uncommitted lines from plans 01-17..01-40, so the task commit was held. src/services/dsql.rs and the smoke script are committed in 94a7485, which does not build alone until these lines land with the stacked rows."
+status = "done"
+
+[[debt]]
+id = "DEBT-033"
+title = "DSQL policy checks are simpler than floci's IAM evaluator: lockout only on an explicit Deny with no Condition, any Condition on an Allow to everyone counts as restricting, AccessDenied text omits the caller prefix"
+kind = "tech"
+origin = "01-41 apply"
+owner = "agent"
+trigger = "phase:2"
+check = { type = "command", run = "grep -c 'struct CheckedStatement' src/services/dsql.rs", expect = "0" }
+note = "Goes away when the policy checks read the IAM evaluator instead of the reduced statement form."
+
+[[debt]]
+id = "DEBT-034"
+title = "SendSSHPublicKey refuses about half of real ssh-keygen RSA keys: positive_odd_big rejects a modulus whose first byte has the top bit set"
+kind = "tech"
+origin = "01-43 apply (smoke_parity_fixes AC-6)"
+owner = "agent"
+trigger = "event:ec2-instance-connect-openssh-key"
+check = { type = "command", run = "grep -c 'fn positive_odd_big' src/services/ec2instanceconnect.rs", expect = "0" }
+note = "src/services/ec2instanceconnect.rs:376. An OpenSSH ssh-rsa blob carries the modulus without a sign byte, so such a key gets 400 InvalidArgsException Malformed SSH public key. The smoke sends the key with a leading zero byte, the encoding the server accepts, so AC-6 is proven for that form only. Goes away when the parser accepts the unsigned form."
+
+[[debt]]
+id = "DEBT-035"
+title = "20 older smoke scripts under .paul/runs still start a local target/debug/laws.exe with Start-Process, which the build-host-only rule forbids"
+kind = "artifact"
+origin = "01-43 apply"
+owner = "agent"
+trigger = "event:smoke-scripts-host-run"
+check = { type = "command", run = "grep -l 'Start-Process' .paul/runs/smoke_*.ps1 | wc -l", expect = "0" }
+note = "01-43 converted the five in its scope (parity_fixes, signer, controlcatalog, s3vectors, resourcegroups) to the host-run shape used by smoke_dsql.ps1. The other twenty cannot run on the dev box any more and were not re-run by this plan."

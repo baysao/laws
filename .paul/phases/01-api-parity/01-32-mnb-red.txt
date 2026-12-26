@@ -1,0 +1,22 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 1m 32s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::redshift_serverless::tests::admin_password_is_never_returned ... FAILED
+
+failures:
+
+---- services::redshift_serverless::tests::admin_password_is_never_returned stdout ----
+
+thread 'services::redshift_serverless::tests::admin_password_is_never_returned' (47320) panicked at src\services\redshift_serverless.rs:3199:13:
+leaked password in {"namespace":{"adminUserPassword":"SuperSecret123!","creationDate":"2026-12-24T10:33:30.601Z","dbName":"dev","iamRoles":[],"kmsKeyId":"AWS_OWNED_KMS_KEY","logExports":[],"namespaceArn":"arn:aws:redshift-serverless:us-east-1:000000000000:namespace/b1e3a211-4109-4b1d-b49b-7726d29db6ef","namespaceId":"b1e3a211-4109-4b1d-b49b-7726d29db6ef","namespaceName":"ns-secret","status":"AVAILABLE","tags":{}}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::redshift_serverless::tests::admin_password_is_never_returned
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 376 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`

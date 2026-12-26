@@ -1,0 +1,22 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 3m 02s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::bedrock_agentcore::tests::published_runtime_versions_are_immutable ... FAILED
+
+failures:
+
+---- services::bedrock_agentcore::tests::published_runtime_versions_are_immutable stdout ----
+
+thread 'services::bedrock_agentcore::tests::published_runtime_versions_are_immutable' (54356) panicked at src\services\bedrock_agentcore.rs:3279:14:
+called `Result::unwrap()` on an `Err` value: Service { code: "ValidationException", status: 400, message: "AgentCore runtime has no version 2" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::bedrock_agentcore::tests::published_runtime_versions_are_immutable
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 333 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`

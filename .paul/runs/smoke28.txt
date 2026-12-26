@@ -1,0 +1,99 @@
+PASS POST /memories/create 202
+PASS memory created active
+PASS POST /memories/missing-abcdefghij/events 404
+PASS unknown memory message
+PASS POST /memories/bad/events 400
+PASS malformed memory message
+PASS POST /memories/events-hzduilJOfZ/events 201
+PASS event 0 memoryId
+PASS event 0 actorId
+PASS event 0 sessionId
+PASS event 0 branch default
+PASS POST /memories/events-hzduilJOfZ/events 201
+PASS event 1 memoryId
+PASS event 1 actorId
+PASS event 1 sessionId
+PASS event 1 branch default
+PASS POST /memories/events-hzduilJOfZ/events 201
+PASS event 2 memoryId
+PASS event 2 actorId
+PASS event 2 sessionId
+PASS event 2 branch default
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 200
+PASS event list has three
+PASS event list newest first
+PASS event list keeps payload
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 200
+PASS first page size
+PASS first page nextToken
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 200
+PASS second page size
+PASS second page has no token
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 200
+PASS includePayloads false removes payload
+PASS includePayloads false keeps events
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 400
+PASS maxResults zero message
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 400
+PASS maxResults large message
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 400
+PASS POST /memories/events-hzduilJOfZ/events 400
+PASS POST /memories/events-hzduilJOfZ/events 400
+PASS POST /memories/events-hzduilJOfZ/events 400
+PASS POST /memories/events-hzduilJOfZ/events 400
+PASS POST /memories/events-hzduilJOfZ/events 201
+PASS empty payload allowed
+PASS POST /memories/events-hzduilJOfZ/events 201
+PASS POST /memories/events-hzduilJOfZ/events 201
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 200
+PASS session actor isolation
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s2 200
+PASS session isolation two
+PASS POST /memories/events-hzduilJOfZ/actor/a2/sessions/s1 200
+PASS actor isolation two
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/nosession 200
+PASS unknown session empty
+PASS GET /memories/events-hzduilJOfZ/actor/a1/sessions/s1/events/0000001700000001500%2394c8b37e 200
+PASS event get payload
+PASS event get id
+PASS GET /memories/events-hzduilJOfZ/actor/a2/sessions/s1/events/0000001700000001500%2394c8b37e 404
+PASS wrong actor cannot read
+PASS DELETE /memories/events-hzduilJOfZ/actor/a1/sessions/s1/events/0000001700000001500%2394c8b37e 200
+PASS event delete echoes id
+PASS GET /memories/events-hzduilJOfZ/actor/a1/sessions/s1/events/0000001700000001500%2394c8b37e 404
+PASS deleted event message
+PASS POST /memories/events-hzduilJOfZ/actor/a1/sessions/s1 200
+PASS list after delete has two
+PASS PUT /runtimes/ 202
+PASS POST /runtimes/arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A000000000000%3Aruntime%2Finvoke_agent-Mw2ptsR6su/invocations 200
+PASS invoke canned body encoded
+PASS invoke echoes session encoded
+PASS POST /runtimes/arn:aws:bedrock-agentcore:us-east-1:000000000000:runtime/invoke_agent-Mw2ptsR6su/invocations 200
+PASS invoke canned body raw
+PASS invoke echoes session raw
+PASS POST /runtimes/arn:aws:bedrock-agentcore:us-east-1:000000000000:runtime/invoke_agent-Mw2ptsR6su/invocations?qualifier=DEFAULT&accountId=000000000000 200
+PASS invoke without session body
+PASS invoke without session omits echo
+PASS POST /harnesses 201
+PASS POST /harnesses/invoke 400
+PASS harness missing arn
+PASS POST /harnesses/invoke?harnessArn=bad 400
+PASS harness bad arn
+PASS POST /harnesses/invoke?harnessArn=arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A000000000000%3Aharness%2Fdatasmoke-wgL95fRNCA 400
+PASS harness missing session
+PASS POST /harnesses/invoke?harnessArn=arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A000000000000%3Aharness%2Fdatasmoke-wgL95fRNCA 400
+PASS harness short session
+PASS POST /harnesses/invoke?harnessArn=arn%3Aaws%3Abedrock-agentcore%3Aus-east-1%3A000000000000%3Aharness%2Fdatasmoke-wgL95fRNCA 400
+PASS harness missing messages
+PASS harness invoke status
+PASS harness invoke content-type
+PASS harness invoke echoes session
+PASS harness stream CRCs valid
+PASS harness stream starts correctly
+PASS harness reply echoes last user message
+PASS harness metadata usage
+PASS harness empty invoke status
+PASS harness empty reply
+PASS DELETE /memories/events-hzduilJOfZ/delete 202
+PASS memory deleted
+ALL PASS

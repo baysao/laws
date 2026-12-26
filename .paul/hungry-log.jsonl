@@ -1,0 +1,36 @@
+{"ts": "2026-12-24T06:10:00Z", "run": "2026-12-24T06:09:00Z", "unit": "plan-01-42", "event": "started", "reason": ""}
+{"ts": "2026-12-24T06:10:30Z", "run": "2026-12-24T06:09:00Z", "unit": "plan-01-42", "event": "done", "reason": "re-planned 01-42 into 01-42 (code) + 01-43 (smoke + records)"}
+{"ts": "2026-12-24T06:11:00Z", "run": "2026-12-24T06:09:00Z", "unit": "unify-01-17", "event": "started", "reason": ""}
+{"ts": "2026-12-24T06:13:00Z", "run": "2026-12-24T06:09:00Z", "unit": "unify-01-17", "event": "done", "reason": "unify recorded; mnb re-run + smoke 34/34 green"}
+{"ts": "2026-12-24T06:15:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-42", "event": "started", "reason": ""}
+{"ts": "2026-12-24T06:21:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-42", "event": "done", "reason": "applied + unified; 271 tests green"}
+{"ts": "2026-12-24T06:22:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-18", "event": "started", "reason": ""}
+{"ts": "2026-12-24T06:30:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-18", "event": "done", "reason": "applied + unified; smoke 38 PASS; 271 tests green"}
+{"ts": "2026-12-24T07:06:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-19", "event": "done", "reason": "applied + unified; smoke 44 PASS; 277 tests green"}
+{"ts": "2026-12-24T07:40:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-20", "event": "done", "reason": "applied + unified; smoke 40 PASS; 282 tests green"}
+{"ts": "2026-12-24T08:30:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-21", "event": "done", "reason": "applied + unified; smoke 19 PASS; 288 tests green"}
+{"ts": "2026-12-24T09:00:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-22", "event": "done", "reason": "applied + unified; smoke 22 PASS; 297 tests green"}
+{"ts": "2026-12-24T09:50:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-23", "event": "done", "reason": "applied + unified; smoke 64 PASS; 306 tests green"}
+{"ts": "2026-12-24T10:30:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-24", "event": "done", "reason": "applied + unified; smoke 49 PASS; 312 tests green"}
+{"ts": "2026-12-24T11:20:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-25", "event": "done", "reason": "applied + unified; smoke 45 PASS; 326 tests green"}
+{"ts": "2026-12-24T12:40:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-26", "event": "done", "reason": "applied + unified; smoke 101 PASS; 334 tests green"}
+{"ts": "2026-12-24T14:10:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-27", "event": "done", "reason": "applied + unified; smoke 232 PASS; 344 tests green"}
+{"ts": "2026-12-24T15:50:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-28", "event": "done", "reason": "applied + unified; smoke 98 PASS; 351 tests green"}
+{"ts": "2026-12-24T17:20:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-29", "event": "done", "reason": "applied + unified; smoke 155 PASS; 358 tests green"}
+{"ts": "2026-12-24T19:10:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-30", "event": "done", "reason": "applied + unified; smoke 121 PASS; 366 tests green"}
+{"ts": "2026-12-24T21:00:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-31", "event": "done", "reason": "applied + unified; smoke 125 PASS; 372 tests green"}
+{"ts": "2026-12-24T22:30:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-32", "event": "done", "reason": "applied + unified; smoke 186 PASS; 377 tests green"}
+{"ts": "2026-12-25T00:10:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-33", "event": "done", "reason": "applied + unified; smoke 181 PASS; 384 tests green"}
+{"ts": "2026-12-26T03:41:12Z", "run": "2026-12-24T06:09:00Z", "unit": "unify-01-37", "event": "started", "reason": "hungry pass 7: SUMMARY exists, UNIFY not recorded"}
+{"ts": "2026-12-26T03:41:54Z", "run": "2026-12-24T06:09:00Z", "unit": "unify-01-37", "event": "done", "reason": "unified; mnb re-run ok; 38 of 43"}
+{"ts": "2026-12-26T03:42:28Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-38", "event": "started", "reason": "hungry pass 8: deps 01-37 met"}
+{"ts": "2026-12-26T04:58:54Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-38", "event": "done", "reason": "applied + unified via fresh worker; smoke 35 PASS; 12 module + 435 suite tests green; mnb red 101 green 0; 39 of 43"}
+{"ts": "2026-12-26T05:20:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-39", "event": "started", "reason": "hungry pass 9: all deps met, no SUMMARY"}
+{"ts": "2026-12-26T05:50:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-39", "event": "done", "reason": "applied, UNIFY not run; smoke 63 PASS; 11 module + 446 suite tests green; mnb red 101 green 0; new files in 86fd106, hub commit held DEBT-030"}
+{"ts": "2026-12-26T06:00:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-39", "event": "done", "reason": "unified too; mnb re-run at UNIFY exit 0; 40 of 43"}
+{"ts": "2026-12-26T06:05:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-40", "event": "started", "reason": "hungry pass 10: no SUMMARY, deps met"}
+{"ts": "2026-12-26T06:35:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-40", "event": "done", "reason": "applied + unified; smoke 53 PASS; 18 module + 464 suite tests green; mnb red 101 green 0; new files in 22301bc, hub commit held DEBT-031; 41 of 43"}
+{"ts": "2026-12-26T06:40:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-41", "event": "started", "reason": "hungry pass 11: no SUMMARY, deps met (01-17 unified)"}
+{"ts": "2026-12-26T07:15:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-41", "event": "done", "reason": "applied + unified; 18 dsql + 482 suite tests green; smoke 45 PASS; mnb red 101 green 0; new files in 94a7485, hub commit held DEBT-032; 42 of 43"}
+{"ts": "2026-12-26T07:20:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-43", "event": "started", "reason": "hungry pass 12: no SUMMARY, deps met (01-42 unified)"}
+{"ts": "2026-12-26T07:55:00Z", "run": "2026-12-24T06:09:00Z", "unit": "apply-01-43", "event": "done", "reason": "applied + unified; five smokes 110/36/29/30/36 PASS; mnb red 1 green 0; DEBT-012 closed, DEBT-034 and DEBT-035 opened; 43 of 43"}

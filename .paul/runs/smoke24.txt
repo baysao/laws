@@ -1,0 +1,50 @@
+PASS CreateKey 200
+PASS key ARN shape arn:aws:payment-cryptography:us-east-1:000000000000:key/f87a8cac46df402f9b9171b5b3e21d1f
+PASS GetKey 200
+PASS ListKeys 200
+PASS DeleteKey 200
+PASS RestoreKey 200
+PASS StartKeyUsage 200
+PASS StopKeyUsage 200
+PASS DeleteKey 200
+PASS StartKeyUsage 400
+PASS GetKey 200
+PASS CreateKey 400
+PASS CreateKey 400
+PASS CreateKey 400
+PASS CreateKey 200
+PASS CreateAlias 200
+PASS CreateAlias 400
+PASS UpdateAlias 200
+PASS GetAlias 200
+PASS ListAliases 200
+PASS DeleteAlias 200
+PASS GetAlias 400
+PASS TagResource 200
+PASS ListTagsForResource 200
+PASS UntagResource 200
+PASS ListTagsForResource 200
+PASS PutResourcePolicy 200
+PASS GetResourcePolicy 200
+PASS DeleteResourcePolicy 200
+PASS GetResourcePolicy 400
+PASS EnableDefaultKeyReplicationRegions 200
+PASS GetDefaultKeyReplicationRegions 200
+PASS CreateKey 200
+PASS DisableDefaultKeyReplicationRegions 200
+PASS AssociateMpaTeam 200
+PASS GetMpaTeamAssociation 200
+PASS DisassociateMpaTeam 200
+PASS GetMpaTeamAssociation 400
+PASS ExportKey 400
+PASS ExportKey returns no key block
+PASS ImportKey 400
+PASS ImportKey returns no key
+PASS GetPublicKeyCertificate 400
+PASS GetPublicKeyCertificate returns no certificate
+PASS GetParametersForImport 400
+PASS GetParametersForExport 400
+PASS CreateKey 200
+PASS GetCertificateSigningRequest 400
+PASS BogusOperation 400
+ALL PASS

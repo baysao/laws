@@ -1,0 +1,122 @@
+PASS POST /StartChangeSet 422
+PASS missing catalog message
+PASS POST /StartChangeSet 422
+PASS missing change set message
+PASS POST /StartChangeSet 200
+PASS POST /StartChangeSet 200
+PASS start idempotent replay
+PASS POST /StartChangeSet 422
+PASS idempotency conflict message
+PASS GET /DescribeChangeSet?catalog=AWSMarketplace&changeSetId=cs-4ecb6f89ba4544b0 200
+PASS change set name
+PASS change set intent
+PASS change set endTime
+PASS change set hides token
+PASS change set hides region
+PASS GET /DescribeEntity?catalog=AWSMarketplace&entityId=prod-9240f6be034c4c49 200
+PASS entity id
+PASS entity type
+PASS entity arn
+PASS entity seller
+PASS POST /ListChangeSets 200
+PASS change set list id
+PASS change set list entity
+PASS change set list status
+PASS POST /ListChangeSets 200
+PASS change set name filter
+PASS POST /ListEntities 200
+PASS entity list name
+PASS entity list id
+PASS entity list arn
+PASS POST /BatchDescribeEntities 200
+PASS batch entity detail
+PASS batch missing error
+PASS PATCH /CancelChangeSet?catalog=AWSMarketplace&changeSetId=cs-4ecb6f89ba4544b0 423
+PASS cancel finished message
+PASS POST /ListAssessments 200
+PASS POST /DescribeAssessment 404
+PASS assessment missing message
+PASS POST /PutResourcePolicy 200
+PASS GET /GetResourcePolicy?resourceArn=arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3AAWSMarketplace%2FDataProduct%2Fprod-9240f6be034c4c49 200
+PASS POST /PutResourcePolicy 422
+PASS bad policy message
+PASS DELETE /DeleteResourcePolicy?resourceArn=arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3AAWSMarketplace%2FDataProduct%2Fprod-9240f6be034c4c49 200
+PASS GET /GetResourcePolicy?resourceArn=arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3AAWSMarketplace%2FDataProduct%2Fprod-9240f6be034c4c49 404
+PASS policy gone message
+PASS POST /TagResource 200
+PASS POST /ListTagsForResource 200
+PASS entity tag added
+PASS entity tag resource arn
+PASS POST /TagResource 501
+PASS POST /ListTagsForResource 200
+PASS s3vectors signed call did not touch entity
+PASS POST /CreateVectorBucket 200
+PASS POST /tags/arn%3Aaws%3As3vectors%3Aus-east-1%3A000000000000%3Abucket%2Fsmoke-vectors 200
+PASS GET /tags/arn%3Aaws%3As3vectors%3Aus-east-1%3A000000000000%3Abucket%2Fsmoke-vectors 200
+PASS DELETE /tags/arn%3Aaws%3As3vectors%3Aus-east-1%3A000000000000%3Abucket%2Fsmoke-vectors?tagKeys=env 200
+PASS GET /tags/arn%3Aaws%3As3vectors%3Aus-east-1%3A000000000000%3Abucket%2Fsmoke-vectors 200
+PASS POST /UntagResource 200
+PASS POST /ListTagsForResource 200
+PASS POST /StartChangeSet 200
+PASS GET /DescribeChangeSet?catalog=AWSMarketplace&changeSetId=cs-f50b7802c8594c20 200
+PASS POST /2026-02-05/searchListings 200
+PASS search found two listings
+PASS POST /2026-02-05/getListing 200
+PASS getListing prod-ebf4a970c4204370
+PASS listing catalog
+PASS POST /2026-02-05/getListing 200
+PASS getListing prod-9240f6be034c4c49
+PASS listing catalog
+PASS POST /2026-02-05/searchListings 200
+PASS publisher filter listing
+PASS POST /2026-02-05/searchFacets 200
+PASS publisher facet
+PASS category facet
+PASS POST /2026-02-05/getProduct 200
+PASS product manufacturer
+PASS POST /2026-02-05/listFulfillmentOptions 200
+PASS fulfillment url
+PASS fulfillment instructions
+PASS POST /2026-02-05/listPurchaseOptions 400
+PASS purchase filters message
+PASS POST /2026-02-05/listPurchaseOptions 200
+PASS POST /2026-02-05/getOffer 404
+PASS offer missing message
+PASS POST /2026-02-05/getOfferTerms 404
+PASS POST /2026-02-05/getListing 400
+PASS listing id message
+PASS POST /2026-02-05/searchListings 400
+PASS discovery region message
+PASS POST /catalogs/AWSMarketplace/products/prod-smoke/deployment-parameters 200
+PASS deployment agreement
+PASS deployment tag
+PASS POST /catalogs/AWSMarketplace/products/prod-smoke/deployment-parameters 200
+PASS deployment idempotent replay
+PASS POST /catalogs/AWSMarketplace/products/prod-smoke/deployment-parameters 409
+PASS deployment conflict message
+PASS POST /catalogs/Other/products/prod-smoke/deployment-parameters 400
+PASS deployment catalog message
+PASS POST /catalogs/AWSMarketplace/products/prod-smoke/deployment-parameters 400
+PASS deployment secret message
+PASS GET /tags/arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3ADeploymentParameter%3Acatalogs%2FAWSMarketplace%2Fproducts%2Fprod-smoke%2Fdp-6596bccbbe604580954c 200
+PASS POST /tags/arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3ADeploymentParameter%3Acatalogs%2FAWSMarketplace%2Fproducts%2Fprod-smoke%2Fdp-6596bccbbe604580954c 204
+PASS GET /tags/arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3ADeploymentParameter%3Acatalogs%2FAWSMarketplace%2Fproducts%2Fprod-smoke%2Fdp-6596bccbbe604580954c 200
+PASS deployment tag env kept
+PASS DELETE /tags/arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3ADeploymentParameter%3Acatalogs%2FAWSMarketplace%2Fproducts%2Fprod-smoke%2Fdp-6596bccbbe604580954c?tagKeys=env 204
+PASS GET /tags/arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3ADeploymentParameter%3Acatalogs%2FAWSMarketplace%2Fproducts%2Fprod-smoke%2Fdp-6596bccbbe604580954c 200
+PASS POST /tags/arn%3Aaws%3Aaws-marketplace%3Aus-east-1%3A000000000000%3ADeploymentParameter%3Acatalogs%2FAWSMarketplace%2Fproducts%2Fprod-smoke%2Fdp-6596bccbbe604580954c 400
+PASS deployment tags null message
+PASS GET /tags/arn%3Amissing 404
+PASS deployment unknown message
+PASS POST /getBuyerDashboard 200
+PASS dashboard embed url
+PASS dashboard domains
+PASS POST /getBuyerDashboard 400
+PASS dashboard missing message
+PASS POST /getBuyerDashboard 400
+PASS dashboard bad arn message
+PASS POST /getBuyerDashboard 400
+PASS dashboard domains message
+PASS POST /getBuyerDashboard 400
+PASS dashboard invalid domain message
+ALL PASS

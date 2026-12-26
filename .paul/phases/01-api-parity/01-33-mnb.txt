@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized] target(s) in 3.11s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::redshift_serverless_extras::tests::recreated_workgroup_inherits_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 383 filtered out; finished in 0.23s
+

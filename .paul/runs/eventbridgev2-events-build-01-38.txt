@@ -1,0 +1,5 @@
+# 01-38 cargo build on the build host, final tree (2026-12-26T04:37:26Z), warnings and errors only
+warning: unused dependency `tempfile`
+  --> Cargo.toml:35:1
+warning: `laws` (manifest) generated 1 warning
+BUILD_EXIT 0

@@ -1,0 +1,22 @@
+PASS CreateWorkloadEstimate 200
+PASS CreateWorkloadEstimate 200
+PASS CreateWorkloadEstimate 400
+PASS CreateWorkloadEstimate 400
+PASS CreateWorkloadEstimate 400
+PASS CreateWorkloadEstimate 400
+PASS GetWorkloadEstimate 200
+PASS GetWorkloadEstimate 400
+PASS GetWorkloadEstimate 400
+PASS BatchCreateWorkloadEstimateUsage 200
+PASS BatchCreateWorkloadEstimateUsage 200
+PASS BatchCreateWorkloadEstimateUsage 200
+PASS BatchCreateWorkloadEstimateUsage 400
+PASS BatchCreateWorkloadEstimateUsage 400
+PASS GetWorkloadEstimate 200
+PASS DeleteWorkloadEstimate 200
+PASS GetWorkloadEstimate 400
+PASS DeleteWorkloadEstimate 200
+PASS DeleteWorkloadEstimate 400
+PASS NoSuchOperation 400
+
+SMOKE PASS

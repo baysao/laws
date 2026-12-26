@@ -1,0 +1,167 @@
+   Compiling cfg-if v1.0.4
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling windows-link v0.2.1
+   Compiling getrandom v0.4.3
+   Compiling pin-project-lite v0.2.17
+   Compiling bytes v1.12.1
+   Compiling windows-sys v0.61.2
+   Compiling smallvec v1.15.2
+   Compiling find-msvc-tools v0.1.11
+   Compiling itoa v1.0.18
+   Compiling shlex v2.0.1
+   Compiling once_cell v1.21.4
+   Compiling pkg-config v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling jobserver v0.1.35
+   Compiling futures-core v0.3.34
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling serde_core v1.0.229
+   Compiling cc v1.4.4
+   Compiling tracing-core v0.1.36
+   Compiling http v1.5.0
+   Compiling log v0.4.34
+   Compiling syn v3.0.4
+   Compiling syn v2.0.119
+   Compiling parking_lot v0.12.5
+   Compiling http-body v1.1.0
+   Compiling typenum v1.20.1
+   Compiling tower-service v0.3.3
+   Compiling serde v1.0.229
+   Compiling mime v0.3.17
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.2
+   Compiling hybrid-array v0.4.14
+   Compiling tower-layer v0.3.3
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+   Compiling httparse v1.10.1
+   Compiling unicase v2.9.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling sync_wrapper v1.0.2
+   Compiling thiserror v2.0.20
+   Compiling zstd-safe v7.2.4
+   Compiling crc32fast v1.5.1
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.3.0
+   Compiling const-oid v0.10.2
+   Compiling rand_core v0.10.1
+   Compiling digest v0.11.3
+   Compiling mime_guess v2.0.5
+   Compiling http-body-util v0.1.5
+   Compiling futures-channel v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling vcpkg v0.2.15
+   Compiling tokio-macros v2.7.2
+   Compiling tracing-attributes v0.1.31
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling httpdate v1.0.3
+   Compiling autocfg v1.5.1
+   Compiling utf8parse v0.2.2
+   Compiling adler2 v2.0.1
+   Compiling simd-adler32 v0.3.10
+   Compiling tokio v1.53.1
+   Compiling percent-encoding v2.3.2
+   Compiling serde_json v1.0.151
+   Compiling once_cell_polyfill v1.70.2
+   Compiling memchr v2.8.3
+   Compiling atomic-waker v1.1.2
+   Compiling anstyle v1.0.14
+   Compiling form_urlencoded v1.2.2
+   Compiling tracing v0.1.44
+   Compiling anstyle-wincon v3.0.11
+   Compiling miniz_oxide v0.8.9
+   Compiling libsqlite3-sys v0.37.0
+   Compiling axum-core v0.5.6
+   Compiling num-traits v0.2.19
+   Compiling anstyle-parse v1.0.0
+   Compiling futures-util v0.3.34
+   Compiling anstyle-query v1.1.5
+   Compiling regex-syntax v0.8.11
+   Compiling colorchoice v1.0.5
+   Compiling ryu v1.0.23
+   Compiling crossbeam-utils v0.8.22
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.16.1
+   Compiling anstream v1.0.0
+   Compiling flate2 v1.1.9
+   Compiling regex-automata v0.4.18
+   Compiling hyper v1.11.0
+   Compiling serde_urlencoded v0.7.1
+   Compiling tower v0.5.3
+   Compiling hyper-util v0.1.20
+   Compiling axum-macros v0.5.1
+   Compiling sha2 v0.11.0
+   Compiling serde_path_to_error v0.1.20
+   Compiling lazy_static v1.5.0
+   Compiling strsim v0.11.1
+   Compiling heck v0.5.0
+   Compiling option-ext v0.2.0
+   Compiling clap_lex v1.1.0
+   Compiling display_full_error v1.1.0
+   Compiling glob v0.3.4
+   Compiling bitflags v2.13.1
+   Compiling matchit v0.8.4
+   Compiling futures-sink v0.3.34
+   Compiling tokio-util v0.7.19
+   Compiling clap_builder v4.6.6
+   Compiling dirs-sys v0.5.0
+   Compiling clap_derive v4.6.4
+   Compiling matchers v0.2.0
+   Compiling sharded-slab v0.1.7
+   Compiling hashlink v0.11.1
+   Compiling range-requests v0.3.0
+   Compiling axum v0.8.9
+   Compiling chacha20 v0.10.1
+   Compiling nu-ansi-term v0.50.3
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling fastrand v2.5.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+   Compiling hashbrown v0.14.5
+   Compiling fallible-iterator v0.3.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling rusqlite v0.39.0
+   Compiling dashmap v6.2.1
+   Compiling clap v4.6.6
+   Compiling tempfile v3.27.0
+   Compiling rand v0.10.2
+   Compiling chrono v0.4.45
+   Compiling tokio-stream v0.1.19
+   Compiling dirs v6.0.0
+   Compiling tower-http v0.6.11
+   Compiling quick-xml v0.39.4
+   Compiling uuid v1.25.0
+   Compiling md-5 v0.11.0
+   Compiling hex v0.4.3
+   Compiling base64 v0.22.1
+   Compiling zstd v0.13.3
+   Compiling static-serve-macro v0.6.3
+   Compiling static-serve v0.6.3
+    Finished `test` profile [unoptimized] target(s) in 8m 25s
+     Running unittests src\main.rs (C:/msys64/tmp/laws-red18-target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::redshift_serverless_extras::tests::recreated_workgroup_inherits_nothing ... FAILED
+
+failures:
+
+---- services::redshift_serverless_extras::tests::recreated_workgroup_inherits_nothing stdout ----
+
+thread 'services::redshift_serverless_extras::tests::recreated_workgroup_inherits_nothing' (27312) panicked at src\services\redshift_serverless_extras.rs:3439:97:
+called `Result::unwrap_err()` on an `Ok` value: Object {"endpoint": Object {"address": String("localhost"), "endpointArn": String("arn:aws:redshift-serverless:us-east-1:000000000000:managedvpcendpoint/cddb92e0-7e89-41d7-8cfd-9b4ad2271cdb"), "endpointCreateTime": String("2026-12-24T14:48:35.456Z"), "endpointName": String("ep-recreate"), "endpointStatus": String("ACTIVE"), "port": Number(5439), "subnetIds": Array [String("subnet-1")], "vpcEndpoint": Object {"networkInterfaces": Array [Object {"networkInterfaceId": String("eni-c44913cf3bad4cb5b"), "subnetId": String("subnet-1")}], "vpcEndpointId": String("vpce-384016df5a154bffa")}, "vpcSecurityGroups": Array [], "workgroupName": String("wg-recreate")}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::redshift_serverless_extras::tests::recreated_workgroup_inherits_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 383 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`

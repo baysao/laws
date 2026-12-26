@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized] target(s) in 1.09s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::bedrock_agentcore::tests::published_runtime_versions_are_immutable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 333 filtered out; finished in 0.12s
+

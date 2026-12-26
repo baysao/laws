@@ -1,0 +1,23 @@
+PASS PUT /smoke-bucket 200
+PASS GET /smoke-bucket 200
+PASS POST /get-control 200
+PASS POST /get-control 200
+PASS POST /get-control 200
+PASS POST /get-control 404
+PASS POST /get-control 400
+PASS POST /get-control 400
+PASS POST /list-controls 200
+PASS POST /list-controls 200
+PASS POST /list-controls?maxResults=2 200
+PASS POST /list-controls?maxResults=2&nextToken=2 200
+PASS POST /list-controls?maxResults=2&nextToken=4 200
+PASS POST /list-controls?maxResults=101 400
+PASS POST /list-controls?nextToken=99 400
+PASS POST /list-controls 200
+PASS POST /list-controls 200
+PASS POST /list-controls 200
+PASS POST /list-controls 400
+PASS POST /list-controls 200
+PASS POST /list-controls 400
+
+SMOKE PASS

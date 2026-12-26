@@ -1,0 +1,189 @@
+PASS CreateNamespace 200
+PASS CreateWorkgroup 200
+PASS CreateSnapshot 200
+PASS CreateUsageLimit 400
+PASS usage amount required message
+PASS CreateUsageLimit 200
+PASS usage default breach action
+PASS usage arn shape
+PASS CreateUsageLimit 400
+PASS CreateUsageLimit 400
+PASS CreateUsageLimit 400
+PASS usage positive amount message
+PASS GetUsageLimit 200
+PASS ListUsageLimits 200
+PASS usage list contains
+PASS UpdateUsageLimit 200
+PASS usage updated breach action
+PASS DeleteUsageLimit 200
+PASS usage deleted echoes id
+PASS GetUsageLimit 400
+PASS usage gone message
+PASS CreateUsageLimit 400
+PASS missing limit parent message
+PASS CreateEndpointAccess 400
+PASS missing endpoint parent message
+PASS CreateCustomDomainAssociation 400
+PASS missing domain parent message
+PASS CreateEndpointAccess 200
+PASS endpoint networks
+PASS endpoint vpc
+PASS endpoint group status
+PASS CreateEndpointAccess 400
+PASS duplicate endpoint message
+PASS CreateEndpointAccess 400
+PASS endpoint name message
+PASS CreateEndpointAccess 400
+PASS endpoint subnets message
+PASS GetEndpointAccess 200
+PASS ListEndpointAccess 200
+PASS endpoint list contains
+PASS ListEndpointAccess 200
+PASS UpdateEndpointAccess 200
+PASS GetEndpointAccess 400
+PASS endpoint unknown message
+PASS CreateCustomDomainAssociation 200
+PASS domain workgroup
+PASS CreateCustomDomainAssociation 400
+PASS duplicate domain message
+PASS CreateCustomDomainAssociation 400
+PASS second domain message
+PASS GetCustomDomainAssociation 200
+PASS ListCustomDomainAssociations 200
+PASS domain list contains
+PASS UpdateCustomDomainAssociation 200
+PASS GetCredentials 200
+PASS GetCustomDomainAssociation 400
+PASS domain unknown message
+PASS PutResourcePolicy 200
+PASS put policy arn
+PASS GetResourcePolicy 200
+PASS PutResourcePolicy 400
+PASS bad policy message
+PASS DeleteResourcePolicy 200
+PASS GetResourcePolicy 400
+PASS policy gone message
+PASS PutResourcePolicy 400
+PASS CreateScheduledAction 200
+PASS at schedule next run
+PASS at schedule echo
+PASS CreateScheduledAction 200
+PASS cron next run is noon UTC
+PASS CreateScheduledAction 400
+PASS CreateScheduledAction 400
+PASS fast cron message
+PASS CreateScheduledAction 400
+PASS both schedule message
+PASS UpdateScheduledAction 400
+PASS bad window message
+PASS ListScheduledActions 200
+PASS schedule list at action
+PASS schedule list cron action
+PASS UpdateScheduledAction 200
+PASS disabled has no next invocation
+PASS DeleteScheduledAction 200
+PASS GetScheduledAction 400
+PASS action gone message
+PASS GetTrack 200
+PASS track empty targets
+PASS ListTracks 200
+PASS tracks current
+PASS tracks trailing
+PASS GetTrack 400
+PASS bad track message
+PASS ListManagedWorkgroups 200
+PASS ListReservations 200
+PASS ListReservationOfferings 200
+PASS GetReservation 400
+PASS reservation message
+PASS CreateReservation 400
+PASS offering message
+PASS CreateSnapshotCopyConfiguration 200
+PASS copy retention
+PASS CreateSnapshotCopyConfiguration 400
+PASS copy same region message
+PASS CreateSnapshotCopyConfiguration 400
+PASS copy bad region message
+PASS CreateSnapshotCopyConfiguration 400
+PASS copy retention message
+PASS CreateSnapshotCopyConfiguration 400
+PASS copy duplicate message
+PASS ListSnapshotCopyConfigurations 200
+PASS copy list contains
+PASS UpdateSnapshotCopyConfiguration 200
+PASS DeleteSnapshotCopyConfiguration 200
+PASS copy delete echoes id
+PASS GetUsageLimit 400
+PASS CreateCustomDomainAssociation 400
+PASS CreateEndpointAccess 400
+PASS CreateNamespace 400
+PASS CreateReservation 400
+PASS CreateScheduledAction 400
+PASS CreateSnapshot 400
+PASS CreateSnapshotCopyConfiguration 400
+PASS CreateUsageLimit 400
+PASS CreateWorkgroup 400
+PASS DeleteCustomDomainAssociation 400
+PASS DeleteEndpointAccess 400
+PASS DeleteNamespace 400
+PASS DeleteResourcePolicy 400
+PASS DeleteScheduledAction 400
+PASS DeleteSnapshot 400
+PASS DeleteSnapshotCopyConfiguration 400
+PASS DeleteUsageLimit 400
+PASS DeleteWorkgroup 400
+PASS GetCredentials 400
+PASS GetCustomDomainAssociation 400
+PASS GetEndpointAccess 400
+PASS GetNamespace 400
+PASS GetReservation 400
+PASS GetReservationOffering 400
+PASS GetResourcePolicy 400
+PASS GetScheduledAction 400
+PASS GetSnapshot 400
+PASS GetTableRestoreStatus 400
+PASS GetTrack 400
+PASS GetUsageLimit 400
+PASS GetWorkgroup 400
+PASS ListCustomDomainAssociations 200
+PASS ListEndpointAccess 200
+PASS ListManagedWorkgroups 200
+PASS ListNamespaces 200
+PASS ListReservationOfferings 200
+PASS ListReservations 200
+PASS ListScheduledActions 200
+PASS ListSnapshotCopyConfigurations 200
+PASS ListSnapshots 200
+PASS ListTableRestoreStatus 200
+PASS ListTagsForResource 400
+PASS ListTracks 200
+PASS ListUsageLimits 200
+PASS ListWorkgroups 200
+PASS PutResourcePolicy 400
+PASS RestoreFromSnapshot 400
+PASS RestoreTableFromSnapshot 400
+PASS TagResource 400
+PASS UntagResource 400
+PASS UpdateCustomDomainAssociation 400
+PASS UpdateEndpointAccess 400
+PASS UpdateNamespace 400
+PASS UpdateScheduledAction 400
+PASS UpdateSnapshot 400
+PASS UpdateSnapshotCopyConfiguration 400
+PASS UpdateUsageLimit 400
+PASS UpdateWorkgroup 400
+PASS every floci action is known
+PASS DeleteEndpointAccess 200
+{"endpoint":{"address":"localhost","endpointArn":"arn:aws:redshift-serverless:us-east-1:000000000000:managedvpcendpoint/fe4be6cc-d17b-4258-a9ba-47b0b94d9a11","endpointCreateTime":"2026-12-24T14:08:22.170Z","endpointName":"ep-extras","endpointStatus":"DELETING","port":5439,"subnetIds":["subnet-1","subnet-2"],"vpcEndpoint":{"networkInterfaces":[{"networkInterfaceId":"eni-e96796ee52024c66b","subnetId":"subnet-1"},{"networkInterfaceId":"eni-d817a3e7beb34df69","subnetId":"subnet-2"}],"vpcEndpointId":"vpce-424e98cddef24ad39"},"vpcSecurityGroups":[{"status":"active","vpcSecurityGroupId":"sg-2"}],"workgroupName":"wg-extras"}}
+PASS DeleteCustomDomainAssociation 200
+{}
+PASS DeleteScheduledAction 200
+{"scheduledAction":{"namespaceName":"ns-extras","nextInvocations":[1798200000.0],"roleArn":"arn:aws:iam::000000000000:role/sched","schedule":{"cron":"cron(0 12 * * ? *)"},"scheduledActionName":"cron-action","scheduledActionUuid":"65ee2ea4-85e9-4671-8cb0-e13fdf34b8e8","state":"ACTIVE","targetAction":{"createSnapshot":{"namespaceName":"ns-extras","snapshotNamePrefix":"auto"}}}}
+PASS DeleteSnapshot 200
+{"snapshot":{"adminUsername":"admin","kmsKeyId":"AWS_OWNED_KMS_KEY","namespaceArn":"arn:aws:redshift-serverless:us-east-1:000000000000:namespace/6b658e8b-d700-42ba-af44-134e7e81304e","namespaceName":"ns-extras","ownerAccount":"000000000000","snapshotArn":"arn:aws:redshift-serverless:us-east-1:000000000000:snapshot/snap-extras","snapshotCreateTime":"2026-12-24T14:08:21.813Z","snapshotName":"snap-extras","status":"AVAILABLE"}}
+PASS DeleteWorkgroup 200
+{"workgroup":{"baseCapacity":128,"configParameters":[],"creationDate":"2026-12-24T14:08:21.786Z","endpoint":{"address":"localhost","port":5439},"enhancedVpcRouting":false,"extraComputeForAutomaticOptimization":false,"ipAddressType":"ipv4","namespaceName":"ns-extras","port":5439,"pricePerformanceTarget":{"status":"DISABLED"},"publiclyAccessible":false,"securityGroupIds":[],"status":"DELETING","subnetIds":[],"trackName":"current","workgroupArn":"arn:aws:redshift-serverless:us-east-1:000000000000:workgroup/2ab9ab8a-3d91-4eeb-8380-b36461349b11","workgroupId":"2ab9ab8a-3d91-4eeb-8380-b36461349b11","workgroupName":"wg-extras"}}
+PASS DeleteNamespace 200
+{"namespace":{"creationDate":"2026-12-24T14:08:21.629Z","dbName":"dev","iamRoles":[],"kmsKeyId":"AWS_OWNED_KMS_KEY","logExports":[],"namespaceArn":"arn:aws:redshift-serverless:us-east-1:000000000000:namespace/6b658e8b-d700-42ba-af44-134e7e81304e","namespaceId":"6b658e8b-d700-42ba-af44-134e7e81304e","namespaceName":"ns-extras","status":"DELETING"}}
+
+ALL PASS

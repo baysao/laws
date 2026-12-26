@@ -1,0 +1,84 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2625:76
+     |
+2625 |         assert_eq!(search_arns(&state, "service:sqs,sns", None), vec![topic.clone(), queue.clone()]);
+     |                                                                            ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+     = note: `#[warn(noop_method_call)]` on by default
+
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2625:91
+     |
+2625 |         assert_eq!(search_arns(&state, "service:sqs,sns", None), vec![topic.clone(), queue.clone()]);
+     |                                                                                           ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2639:26
+     |
+2639 |             vec![instance.clone(), queue.clone()]
+     |                          ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2639:41
+     |
+2639 |             vec![instance.clone(), queue.clone()]
+     |                                         ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2641:72
+     |
+2641 |         assert_eq!(search_arns(&state, "-tag:env=prod", None), vec![app.clone(), topic.clone()]);
+     |                                                                        ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2641:87
+     |
+2641 |         assert_eq!(search_arns(&state, "-tag:env=prod", None), vec![app.clone(), topic.clone()]);
+     |                                                                                       ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2645:88
+     |
+2645 |         assert_eq!(search_arns(&state, "tag.key:env -tag:env=dev", None), vec![instance.clone(), queue.clone()]);
+     |                                                                                        ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+
+warning: call to `.clone()` on a reference in this situation does nothing
+    --> src\services\resourceexplorer2.rs:2645:103
+     |
+2645 |         assert_eq!(search_arns(&state, "tag.key:env -tag:env=dev", None), vec![instance.clone(), queue.clone()]);
+     |                                                                                                       ^^^^^^^^ help: remove this redundant call
+     |
+     = note: the type `str` does not implement `Clone`, so calling `clone` on `&str` copies the reference, which does not do anything and can be removed
+
+warning: `laws` (bin "laws" test) generated 8 warnings (run `cargo fix --bin "laws" -p laws --tests` to apply 8 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 28.55s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 9 tests
+test services::resourceexplorer2::tests::query_parser_handles_wildcards_quotes_escapes_and_negation ... ok
+test services::resourceexplorer2::tests::index_lifecycle_and_conflict ... ok
+test services::resourceexplorer2::tests::aggregator_index_is_unique ... ok
+test services::resourceexplorer2::tests::search_without_default_view_is_unauthorized ... ok
+test services::resourceexplorer2::tests::managed_and_service_reads ... ok
+test services::resourceexplorer2::tests::tags_round_trip_on_indexes_and_views ... ok
+test services::resourceexplorer2::tests::view_default_lifecycle ... ok
+test services::resourceexplorer2::tests::setup_creates_and_deletes_regions ... ok
+test services::resourceexplorer2::tests::search_respects_query_and_view_filters ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 297 filtered out; finished in 0.02s
+
+EXIT:0

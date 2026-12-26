@@ -1,0 +1,22 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 1m 07s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::s3tables::tests::stale_version_token_is_refused ... FAILED
+
+failures:
+
+---- services::s3tables::tests::stale_version_token_is_refused stdout ----
+
+thread 'services::s3tables::tests::stale_version_token_is_refused' (30696) panicked at src\services\s3tables.rs:2494:10:
+called `Result::unwrap_err()` on an `Ok` value: (200, Object {"metadataLocation": String("s3://wh/metadata/00002.json"), "name": String("t1"), "namespace": Array [String("ns")], "tableARN": String("arn:aws:s3tables:us-east-1:000000000000:bucket/tables-bucket/table/04106f83-4f5e-4ecf-8414-58a769716917"), "versionToken": String("b5b0c23c-fc6a-408b-9956-d4f87cea6481"), "warehouseLocation": String("s3://43ca796e-bc14-4588-b1aa-5afe597e9e2e--table-s3")})
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::s3tables::tests::stale_version_token_is_refused
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 357 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`

@@ -1,0 +1,24 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 1m 04s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::marketplace::tests::failed_change_set_leaves_entities_unchanged ... FAILED
+
+failures:
+
+---- services::marketplace::tests::failed_change_set_leaves_entities_unchanged stdout ----
+
+thread 'services::marketplace::tests::failed_change_set_leaves_entities_unchanged' (5400) panicked at src\services\marketplace.rs:3764:13:
+assertion `left == right` failed: case cs-case-two leaked entities
+  left: ["prod-b", "prod-existing"]
+ right: ["prod-existing"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::marketplace::tests::failed_change_set_leaves_entities_unchanged
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 365 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`

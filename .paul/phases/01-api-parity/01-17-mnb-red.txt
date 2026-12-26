@@ -1,0 +1,24 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\AppData\Local\Temp\claude\s\049228131863\scratchpad\wt17)
+    Finished `test` profile [unoptimized] target(s) in 4m 05s
+     Running unittests src\main.rs (C:\Users\Dell\project\vietjet\vendor\laws\target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::resourcegroups::tests::s3_requests_pass_through_unchanged ... FAILED
+
+failures:
+
+---- services::resourcegroups::tests::s3_requests_pass_through_unchanged stdout ----
+
+thread 'services::resourcegroups::tests::s3_requests_pass_through_unchanged' (56756) panicked at src\services\resourcegroups.rs:1049:21:
+assertion `left == right` failed: POST /groups signed for Some("s3")
+  left: "/_resource-groups/groups?x=%2Fa"
+ right: "/groups?x=%2Fa"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::resourcegroups::tests::s3_requests_pass_through_unchanged
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 248 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--bin laws`

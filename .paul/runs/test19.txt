@@ -1,0 +1,26 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 1m 25s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 17 tests
+test services::sso::tests::bootstrap_instance_is_listed_and_stable ... ok
+test services::sso::tests::access_control_configuration_round_trips ... ok
+test services::sso::tests::instance_arn_is_validated ... ok
+test services::sso::tests::issuer_update_cannot_change_issuer_url ... ok
+test services::sso::tests::issuer_client_token_is_idempotent ... ok
+test services::sso::tests::deleting_a_permission_set_removes_assignments_provisionings_and_tags ... ok
+test services::sso::tests::assignment_creation_status_reports_success ... ok
+test services::sso::tests::legacy_permission_set_rows_still_load ... ok
+test services::sso::tests::permission_sets_enabled_cannot_be_disabled ... ok
+test services::sso::tests::permission_set_arns_use_the_documented_shape ... ok
+test services::sso::tests::permission_set_lifecycle_updates_and_describes ... ok
+test services::sso::tests::untag_rejects_an_empty_key_list ... ok
+test services::sso::tests::status_filter_rejects_done ... ok
+test services::sso::tests::tags_follow_the_change_and_unknown_arns_are_not_found ... ok
+test services::sso::tests::regions_follow_the_instance ... ok
+test services::sso::tests::policies_round_trip_and_duplicate_attach_conflicts ... ok
+test services::sso::tests::deleted_assignment_is_gone_from_every_list ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 260 filtered out; finished in 0.01s
+
+EXIT=0

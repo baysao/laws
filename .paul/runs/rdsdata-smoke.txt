@@ -1,0 +1,12 @@
+PASS Execute valid target 500 InternalServerErrorException
+PASS ExecuteSql valid target 400 BadRequestException
+PASS BeginTransaction valid target 500 InternalServerErrorException
+PASS BatchExecute valid target 500 InternalServerErrorException
+PASS CommitTransaction unknown 404 TransactionNotFoundException
+PASS RollbackTransaction unknown 404 TransactionNotFoundException
+PASS Execute missing sql 400 BadRequestException
+PASS Execute missing resourceArn 400 BadRequestException
+PASS Execute missing secretArn 400 BadRequestException
+PASS Execute unknown resource 400 BadRequestException
+PASS Execute duplicate parameter 400 BadRequestException
+ALL PASS

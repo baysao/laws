@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized] target(s) in 0.56s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::marketplace_agreement::tests::usage_is_recorded_once_per_dimension_and_hour ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 371 filtered out; finished in 0.12s
+

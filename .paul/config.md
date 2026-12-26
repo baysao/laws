@@ -21,7 +21,7 @@ project:
 
 ```yaml
 preferences:
-  auto_commit: false
+  auto_commit: true             # owner, 2026-12-26 via /paul-config
   verbose_output: false
   debt_store: true
   learnings: false

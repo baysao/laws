@@ -1,0 +1,26 @@
+planted defect (copy of the tree on the build host, own CARGO_TARGET_DIR /app/laws-target-red, since removed): eventbridge_v2.rs encode_wire: the tag 1 byte before a timestamp member removed, so CreationTime is written as a plain number
+command: cargo test eventbridge_v2::tests::wire_shapes_decode_as_the_sdk_expects
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 24s
+     Running unittests src/main.rs (/app/laws-target-red/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+
+running 1 test
+test services::eventbridge_v2::tests::wire_shapes_decode_as_the_sdk_expects ... FAILED
+
+failures:
+
+---- services::eventbridge_v2::tests::wire_shapes_decode_as_the_sdk_expects stdout ----
+
+thread 'services::eventbridge_v2::tests::wire_shapes_decode_as_the_sdk_expects' (996243) panicked at src/services/eventbridge_v2.rs:2063:13:
+assertion `left == right` failed: CreationTime is tagged as a time
+  left: 251
+ right: 193
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::eventbridge_v2::tests::wire_shapes_decode_as_the_sdk_expects
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 422 filtered out; finished in 0.31s
+
+error: test failed, to rerun pass `--bin laws`
+RED_EXIT 101

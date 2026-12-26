@@ -1,0 +1,10 @@
+HTTP/1.1 400 Bad Request
+content-type: application/json
+x-amzn-errortype: InvalidGrantException
+vary: origin, access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+access-control-expose-headers: *
+content-length: 72
+date: Thu, 24 Dec 2026 03:45:48 GMT
+
+{"error":"invalid_grant","error_description":"Refresh token is invalid"}

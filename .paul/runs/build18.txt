@@ -1,0 +1,123 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+error[E0308]: mismatched types
+   --> src\services\sso.rs:448:5
+    |
+432 | fn region_nodes_for(state: &SsoState, instance: &Instance) -> Vec<Value> {
+    |                                                               ---------- expected `Vec<serde_json::Value>` because of return type
+...
+448 |     regions
+    |     ^^^^^^^ expected `Vec<Value>`, found `Vec<Region>`
+    |
+    = note: expected struct `Vec<serde_json::Value>`
+               found struct `Vec<Region>`
+
+error[E0631]: type mismatch in function arguments
+   --> src\services\sso.rs:484:26
+    |
+451 | fn region_node(region: &Region) -> Value {
+    | ---------------------------------------- found signature defined here
+...
+484 |                     .map(region_node)
+    |                      --- ^^^^^^^^^^^ expected due to this
+    |                      |
+    |                      required by a bound introduced by this call
+    |
+    = note: expected function signature `fn(&serde_json::Value) -> _`
+               found function signature `fn(&Region) -> _`
+note: required by a bound in `std::iter::Iterator::map`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library\core\src\iter\traits\iterator.rs:789:4
+help: consider wrapping the function in a closure
+    |
+484 |                     .map(|arg0: &serde_json::Value| region_node(/* &Region */))
+    |                          ++++++++++++++++++++++++++            +++++++++++++++
+
+error[E0599]: the method `collect` exists for struct `Map<Iter<'_, Value>, fn(&Region) -> Value {region_node}>`, but its trait bounds were not satisfied
+   --> src\services\sso.rs:485:22
+    |
+482 |                   "Regions": region_nodes_for(state, instance)
+    |  ____________________________-
+483 | |                     .iter()
+484 | |                     .map(region_node)
+485 | |                     .collect::<Vec<_>>(),
+    | |                     -^^^^^^^ method cannot be called due to unsatisfied trait bounds
+    | |_____________________|
+    |
+    |
+    = note: the following trait bounds were not satisfied:
+            `<for<'a> fn(&'a Region) -> serde_json::Value {region_node} as FnOnce<(&serde_json::Value,)>>::Output = _`
+            which is required by `std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+            `for<'a> fn(&'a Region) -> serde_json::Value {region_node}: FnMut<(&serde_json::Value,)>`
+            which is required by `std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+            `std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+            which is required by `&mut std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+    = note: the full name for the type has been written to 'C:\Users\Dell\project\vietjet\vendor\laws\target\debug\deps\laws-64b6d9e7ec6f9e76.long-type-5704151567155694162.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+error[E0609]: no field `region_name` on type `&serde_json::Value`
+   --> src\services\sso.rs:781:31
+    |
+781 |         .find(|region| region.region_name == region_name)
+    |                               ^^^^^^^^^^^ unknown field
+
+error[E0308]: mismatched types
+   --> src\services\sso.rs:787:34
+    |
+787 |     Ok(json_response(region_node(&region)))
+    |                      ----------- ^^^^^^^ expected `&Region`, found `&Value`
+    |                      |
+    |                      arguments to this function are incorrect
+    |
+    = note: expected reference `&Region`
+               found reference `&serde_json::Value`
+note: function defined here
+   --> src\services\sso.rs:451:4
+    |
+451 | fn region_node(region: &Region) -> Value {
+    |    ^^^^^^^^^^^ ---------------
+
+error[E0631]: type mismatch in function arguments
+   --> src\services\sso.rs:794:14
+    |
+451 | fn region_node(region: &Region) -> Value {
+    | ---------------------------------------- found signature defined here
+...
+794 |         .map(region_node)
+    |          --- ^^^^^^^^^^^ expected due to this
+    |          |
+    |          required by a bound introduced by this call
+    |
+    = note: expected function signature `fn(&serde_json::Value) -> _`
+               found function signature `fn(&Region) -> _`
+note: required by a bound in `std::iter::Iterator::map`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library\core\src\iter\traits\iterator.rs:789:4
+help: consider wrapping the function in a closure
+    |
+794 |         .map(|arg0: &serde_json::Value| region_node(/* &Region */))
+    |              ++++++++++++++++++++++++++            +++++++++++++++
+
+error[E0599]: the method `collect` exists for struct `Map<Iter<'_, Value>, fn(&Region) -> Value {region_node}>`, but its trait bounds were not satisfied
+   --> src\services\sso.rs:795:10
+    |
+792 |       let nodes: Vec<Value> = region_nodes_for(state, &instance)
+    |  _____________________________-
+793 | |         .iter()
+794 | |         .map(region_node)
+795 | |         .collect();
+    | |         -^^^^^^^ method cannot be called due to unsatisfied trait bounds
+    | |_________|
+    |
+    |
+    = note: the following trait bounds were not satisfied:
+            `<for<'a> fn(&'a Region) -> serde_json::Value {region_node} as FnOnce<(&serde_json::Value,)>>::Output = _`
+            which is required by `std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+            `for<'a> fn(&'a Region) -> serde_json::Value {region_node}: FnMut<(&serde_json::Value,)>`
+            which is required by `std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+            `std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+            which is required by `&mut std::iter::Map<std::slice::Iter<'_, serde_json::Value>, for<'a> fn(&'a Region) -> serde_json::Value {region_node}>: std::iter::Iterator`
+    = note: the full name for the type has been written to 'C:\Users\Dell\project\vietjet\vendor\laws\target\debug\deps\laws-64b6d9e7ec6f9e76.long-type-11306651939775525910.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+Some errors have detailed explanations: E0308, E0599, E0609, E0631.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `laws` (bin "laws" test) due to 7 previous errors
+EXIT=101

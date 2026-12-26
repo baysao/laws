@@ -1,0 +1,14 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 1m 19s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 5 tests
+test services::sso_applications::tests::assignment_configuration_requires_a_boolean ... ok
+test services::sso_applications::tests::access_scopes_validate_targets_and_report_missing_scope ... ok
+test services::sso_applications::tests::application_lifecycle_creates_updates_lists_and_deletes ... ok
+test services::sso_applications::tests::grants_and_authentication_methods_round_trip ... ok
+test services::sso_applications::tests::delete_application_removes_all_children ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.01s
+
+EXIT:0

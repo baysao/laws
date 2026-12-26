@@ -1,0 +1,19 @@
+# 01-38 must-not-break, green run on the real tree (2026-12-26T04:30:12Z)
+# check: cargo test eventbridge_v2_events::tests::every_accepted_entry_is_retained
+# sha256 of src/services/eventbridge_v2_events.rs: 8dfd949c601eac1c3ce888dce85ca7f48b3dd472ce2be4cd0ffcffab34997d82
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (/app/laws-target/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+running 1 test
+test services::eventbridge_v2::eventbridge_v2_events::tests::every_accepted_entry_is_retained ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 434 filtered out; finished in 0.02s
+GREEN_EXIT 0
+
+# green again on the real tree after the red run (2026-12-26T04:32:58Z); sha256 8dfd949c601eac1c3ce888dce85ca7f48b3dd472ce2be4cd0ffcffab34997d82
+test services::eventbridge_v2::eventbridge_v2_events::tests::every_accepted_entry_is_retained ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 434 filtered out; finished in 0.02s
+GREEN_EXIT 0
+
+# green on the final tree (2026-12-26T04:38:18Z); sha256 7d66326cb3b525fdc032e21fbedb44861f6490824a6ef185e19e422af3ed3042
+test services::eventbridge_v2::eventbridge_v2_events::tests::every_accepted_entry_is_retained ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 434 filtered out; finished in 0.02s
+GREEN_EXIT 0

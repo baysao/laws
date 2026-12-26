@@ -1,0 +1,3 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `dev` profile [unoptimized] target(s) in 2m 08s
+EXIT:0

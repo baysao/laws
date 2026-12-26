@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+content-type: application/json
+vary: origin, access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+access-control-expose-headers: *
+content-length: 46
+date: Thu, 24 Dec 2026 03:45:32 GMT
+
+{"status":"authorized","userCode":"915F-DCED"}

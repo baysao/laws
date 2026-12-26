@@ -1,0 +1,19 @@
+   Compiling laws v1.2.0 (/app/laws)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.16s
+     Running unittests src/main.rs (/app/laws-target/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+
+running 11 tests
+test services::timestream_influxdb::tests::deleting_a_cluster_member_is_refused_and_the_member_remains ... ok
+test services::timestream_influxdb::tests::create_answers_creating_and_a_later_read_shows_available ... ok
+test services::timestream_influxdb::tests::cluster_members_follow_their_cluster ... ok
+test services::timestream_influxdb::tests::restore_gives_a_new_instance_with_the_source_settings ... ok
+test services::timestream_influxdb::tests::parameter_groups_create_get_list_and_engine_rules ... ok
+test services::timestream_influxdb::tests::lists_page_and_filter ... ok
+test services::timestream_influxdb::tests::password_never_appears_in_a_response ... ok
+test services::timestream_influxdb::tests::validation_messages_follow_the_upstream_text ... ok
+test services::timestream_influxdb::tests::second_create_of_the_same_name_is_a_conflict ... ok
+test services::timestream_influxdb::tests::tags_round_trip_and_the_limit ... ok
+test services::timestream_influxdb::tests::update_and_reboot_report_the_working_status_and_store_available ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 435 filtered out; finished in 0.01s
+

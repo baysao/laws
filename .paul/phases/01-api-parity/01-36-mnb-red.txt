@@ -1,0 +1,26 @@
+planted defect (copy of the tree on the build host, own CARGO_TARGET_DIR /app/laws-target-red, since removed): emr_containers.rs:548 finished-state guard replaced by `if false {`
+command: cargo test emr_containers::tests::terminal_job_states_never_change   RED_EXIT 101
+   Compiling laws v1.2.0 (/app/laws-red-src)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 27s
+     Running unittests src/main.rs (/app/laws-target-red/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+
+running 1 test
+test services::emr_containers::tests::terminal_job_states_never_change ... FAILED
+
+failures:
+
+---- services::emr_containers::tests::terminal_job_states_never_change stdout ----
+
+thread 'services::emr_containers::tests::terminal_job_states_never_change' (959925) panicked at src/services/emr_containers.rs:2191:13:
+assertion `left == right` failed: COMPLETED
+  left: (200, "")
+ right: (400, "ValidationException")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::emr_containers::tests::terminal_job_states_never_change
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 417 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--bin laws`

@@ -1,0 +1,24 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 1m 49s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::bedrock_runtime::tests::converse_stream_frames_decode_with_valid_crcs ... FAILED
+
+failures:
+
+---- services::bedrock_runtime::tests::converse_stream_frames_decode_with_valid_crcs stdout ----
+
+thread 'services::bedrock_runtime::tests::converse_stream_frames_decode_with_valid_crcs' (10272) panicked at src\protocol\event_stream.rs:96:13:
+assertion `left == right` failed: message CRC mismatch at offset 0
+  left: 482786840
+ right: 586379253
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::bedrock_runtime::tests::converse_stream_frames_decode_with_valid_crcs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 325 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--bin laws`

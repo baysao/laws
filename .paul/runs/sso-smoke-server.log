@@ -1,0 +1,8 @@
+[2m2026-12-24T03:40:47.775398Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m laws v1.2.0 starting on 0.0.0.0:4599
+[2m2026-12-24T03:40:47.775838Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m Region: us-east-1, Account: 000000000000
+[2m2026-12-24T03:40:47.775883Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m 184 AWS services ready
+[2m2026-12-24T03:40:47.775926Z[0m [32m INFO[0m [2mlaws[0m[2m:[0m Dashboard: http://0.0.0.0:4599/dashboard
+
+thread 'main' (360) panicked at src\main.rs:196:63:
+called `Result::unwrap()` on an `Err` value: Os { code: 10048, kind: AddrInUse, message: "Only one usage of each socket address (protocol/network address/port) is normally permitted." }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

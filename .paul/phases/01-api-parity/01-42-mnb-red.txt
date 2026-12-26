@@ -1,0 +1,24 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\AppData\Local\Temp\claude\s\049228131863\scratchpad\wt17)
+    Finished `test` profile [unoptimized] target(s) in 2m 37s
+     Running unittests src\main.rs (C:\Users\Dell\project\vietjet\vendor\laws\target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test router_tests::contested_paths_follow_the_signature ... FAILED
+
+failures:
+
+---- router_tests::contested_paths_follow_the_signature stdout ----
+
+thread 'router_tests::contested_paths_follow_the_signature' (55480) panicked at src\main.rs:1486:21:
+assertion `left == right` failed: GET /admin signed for Some("s3")
+  left: (400, None)
+ right: (404, Some("NoSuchBucket"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    router_tests::contested_paths_follow_the_signature
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 259 filtered out; finished in 1.07s
+
+error: test failed, to rerun pass `--bin laws`

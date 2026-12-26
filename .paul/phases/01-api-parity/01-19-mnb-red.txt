@@ -1,0 +1,23 @@
+   Compiling laws v1.2.0 (C:\msys64\tmp\laws-red18)
+    Finished `test` profile [unoptimized] target(s) in 2m 33s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 1 test
+test services::sso::tests::deleted_assignment_is_gone_from_every_list ... FAILED
+
+failures:
+
+---- services::sso::tests::deleted_assignment_is_gone_from_every_list stdout ----
+
+thread 'services::sso::tests::deleted_assignment_is_gone_from_every_list' (35388) panicked at src\services\sso.rs:3437:17:
+ListAccountAssignments arn:aws:sso:::permissionSet/ssoins-7223b02a5d9f7c8e/ps-8c1726d8-6d9a-45a0-876a-ca5333db9065 111122223333: {"AccountAssignments":[{"AccountId":"111122223333","PermissionSetArn":"arn:aws:sso:::permissionSet/ssoins-7223b02a5d9f7c8e/ps-8c1726d8-6d9a-45a0-876a-ca5333db9065","PrincipalId":"8c1f2b7e-0000-0000-0000-000000000001","PrincipalType":"USER"},{"AccountId":"111122223333","PermissionSetArn":"arn:aws:sso:::permissionSet/ssoins-7223b02a5d9f7c8e/ps-8c1726d8-6d9a-45a0-876a-ca5333db9065","PrincipalId":"8c1f2b7e-0000-0000-0000-000000000002","PrincipalType":"GROUP"}]}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::sso::tests::deleted_assignment_is_gone_from_every_list
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 276 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`
+EXIT=101

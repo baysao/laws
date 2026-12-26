@@ -1,0 +1,18 @@
+   Compiling laws v1.2.0 (C:\Users\Dell\project\vietjet\vendor\laws)
+    Finished `test` profile [unoptimized] target(s) in 19.17s
+     Running unittests src\main.rs (target\debug\deps\laws-64b6d9e7ec6f9e76.exe)
+
+running 9 tests
+test services::signin::tests::confirmation_encodes_the_code_and_pages_escape_values ... ok
+test services::signin::tests::token_body_parsing_accepts_json_form_and_token_input ... ok
+test services::signin::tests::denied_consent_redirects_with_access_denied ... ok
+test services::signin::tests::invalid_authorize_requests_do_not_redirect ... ok
+test services::signin::tests::wrong_verifier_uses_up_the_code ... ok
+test services::signin::tests::expired_code_is_refused ... ok
+test services::signin::tests::code_is_single_use_and_bound_to_verifier ... ok
+test services::signin::tests::authorize_consent_and_exchange_returns_tokens ... ok
+test services::signin::tests::refresh_rotates_and_replays ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 288 filtered out; finished in 0.00s
+
+EXIT:0

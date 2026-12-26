@@ -1,0 +1,46 @@
+PASS /model/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Ainference-profile%2Fus.anthropic.claude-3-5-sonnet-20241022-v2%3A0/converse 200
+PASS Converse model id decoded from ARN
+PASS /model/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Ainference-profile%2Fus.anthropic.claude-3-5-sonnet-20241022-v2%3A0/converse 400
+PASS empty messages ValidationException code
+PASS /model/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Ainference-profile%2Fus.anthropic.claude-3-5-sonnet-20241022-v2%3A0/converse 400
+PASS /model/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Ainference-profile%2Fus.anthropic.claude-3-5-sonnet-20241022-v2%3A0/converse 400
+PASS /model/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Ainference-profile%2Fus.anthropic.claude-3-5-sonnet-20241022-v2%3A0/converse 400
+PASS /model/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Ainference-profile%2Fus.anthropic.claude-3-5-sonnet-20241022-v2%3A0/converse 400
+PASS /model/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Ainference-profile%2Fus.anthropic.claude-3-5-sonnet-20241022-v2%3A0/converse 400
+PASS ConverseStream status 200
+PASS ConverseStream content-type
+PASS ConverseStream non-empty body
+PASS ConverseStream CRCs and header types valid
+PASS ConverseStream event order
+PASS ConverseStream messageStart role
+PASS ConverseStream delta text
+PASS ConverseStream contentBlockStop index
+PASS ConverseStream messageStop reason
+PASS ConverseStream metadata usage
+PASS /model/anthropic.claude-3-sonnet-20240229-v1:0/invoke 200
+PASS header x-amzn-bedrock-input-token-count = 10
+PASS header x-amzn-bedrock-output-token-count = 12
+PASS header x-amzn-bedrock-cache-read-input-token-count = 0
+PASS header x-amzn-bedrock-cache-write-input-token-count = 0
+PASS header x-amzn-bedrock-invocation-latency = 1
+PASS /model/meta.llama3-8b-instruct-v1:0/invoke 200
+PASS header x-amzn-bedrock-input-token-count = 10
+PASS header x-amzn-bedrock-output-token-count = 12
+PASS header x-amzn-bedrock-invocation-latency = 1
+PASS /model/anthropic.claude-3-sonnet-20240229-v1:0/invoke-with-response-stream 501
+PASS Unsupported stream errortype header
+PASS /model/anthropic.claude-3-sonnet-20240229-v1:0/count-tokens 200
+PASS /model/anthropic.claude-3-sonnet-20240229-v1:0/count-tokens 200
+PASS /model/anthropic.claude-3-sonnet-20240229-v1:0/count-tokens 400
+PASS /model/anthropic.claude-3-sonnet-20240229-v1:0/count-tokens 400
+PASS /model/anthropic.claude-3-sonnet-20240229-v1:0/count-tokens 400
+PASS /guardrail/abcd1234efgh/version/DRAFT/apply 400
+PASS /guardrail/arn%3Aaws%3Abedrock%3Aus-east-1%3A123456789012%3Aguardrail%2Fabcd1234efgh/version/1/apply 400
+PASS /guardrail/BAD/version/DRAFT/apply 400
+PASS /guardrail/arn%3Aaws%3Abedrock%3Aus-west-2%3A123456789012%3Aguardrail%2Fabcd1234efgh/version/1/apply 400
+PASS /guardrail/abcd1234efgh/version/x/apply 400
+PASS /guardrail/abcd1234efgh/version/0/apply 400
+PASS /guardrail/abcd1234efgh/version/DRAFT/apply 400
+PASS /guardrail/abcd1234efgh/version/DRAFT/apply 400
+PASS /guardrail/abcd1234efgh/version/DRAFT/apply 400
+ALL PASS

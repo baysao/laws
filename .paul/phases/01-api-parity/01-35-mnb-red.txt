@@ -1,0 +1,7 @@
+planted defect (throwaway worktree, HEAD + uncommitted src/): /Execute answers 200 {"records":[]} when the engine error would be returned
+test services::rds_data::tests::request_validation_order ... ok
+test services::rds_data::tests::no_execution_path_returns_success ... FAILED
+thread 'services::rds_data::tests::no_execution_path_returns_success' (22816) panicked at src\services\rds_data.rs:326:13:
+assertion `left == right` failed: /Execute
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 0.01s
+RED EXIT 101

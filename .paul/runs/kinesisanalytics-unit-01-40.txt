@@ -1,0 +1,29 @@
+Plan 01-40 unit evidence. cargo test kinesis_analytics::
+Sat Dec 26 06:19:26 AM UTC 2026
+   Compiling laws v1.2.0 (/app/laws)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.31s
+     Running unittests src/main.rs (/app/laws-target/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+
+running 18 tests
+test services::kinesis_analytics::tests::create_refuses_a_bad_request ... ok
+test services::kinesis_analytics::tests::delete_guards_status_then_timestamp ... ok
+test services::kinesis_analytics::tests::application_list_pages_by_name ... ok
+test services::kinesis_analytics::tests::duplicate_create_and_missing_application ... ok
+test services::kinesis_analytics::tests::presigned_url_is_unavailable_without_a_cluster ... ok
+test services::kinesis_analytics::tests::deleting_an_application_drops_its_snapshots ... ok
+test services::kinesis_analytics::tests::create_describe_and_list_follow_the_wire_shape ... ok
+test services::kinesis_analytics::tests::records_survive_a_store_and_stay_in_their_region ... ok
+test services::kinesis_analytics::tests::snapshot_list_pages_by_name ... ok
+test services::kinesis_analytics::tests::entry_point_strips_the_target_prefix ... ok
+test services::kinesis_analytics::tests::snapshot_needs_a_running_application_with_code ... ok
+test services::kinesis_analytics::tests::snapshot_twice_keeps_one ... ok
+test services::kinesis_analytics::tests::tags_refuse_a_bad_arn ... ok
+test services::kinesis_analytics::tests::stale_version_update_is_refused ... ok
+test services::kinesis_analytics::tests::tags_follow_the_application_arn ... ok
+test services::kinesis_analytics::tests::unknown_operation_is_unsupported ... ok
+test services::kinesis_analytics::tests::start_twice_is_refused_and_names_the_state ... ok
+test services::kinesis_analytics::tests::update_requires_the_version_id_and_applies_the_configuration ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 446 filtered out; finished in 0.01s
+
+EXIT 0
