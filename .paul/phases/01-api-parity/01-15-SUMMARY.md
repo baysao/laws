@@ -78,6 +78,8 @@ moves the instance when the container comes up) reaches `running` on its own. Th
 instance-connect handler is correct; the gap is in EC2's launch state machine and predates
 this plan. Left as EC2 behaviour, not changed here, and recorded as a debt row.
 
+> **Correction (01-42, 2026-12-26):** the paragraph above is wrong on one point: `StartInstances` did not move a fresh instance to `running`; it set `pending`, so a launched instance never reached `running` at all. 01-42 adds the pending-to-running transition on launch (`launch_reaches_running` in `src/services/ec2.rs`) and closes DEBT-012; `smoke_parity_fixes.ps1` proves the settle cycle live (AC-5, AC-6).
+
 ## Verification
 
 - `cargo build` — exit 0, zero warnings (17.40 s).

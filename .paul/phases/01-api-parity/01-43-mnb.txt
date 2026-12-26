@@ -1,0 +1,19 @@
+Must-not-break GREEN run, plan 01-43 (build host 2026-12-26T07:47Z)
+Check: .paul/runs/_mnb_check_0143.sh .paul/runs/smoke_parity_fixes.ps1, the real script
+
+--- GREEN (real script)
+free_port=1 own_stop=2 kill_every=0 fixed_port=0
+CHECK PASS
+GREEN_EXIT 0
+--- GREEN again
+free_port=1 own_stop=2 kill_every=0 fixed_port=0
+CHECK PASS
+GREEN_EXIT 0
+--- GREEN again
+free_port=1 own_stop=2 kill_every=0 fixed_port=0
+CHECK PASS
+GREEN_EXIT 0
+ 
+
+The five scripts, re-run by the orchestrator on the build host (each starts its own server on a free port and stops only that process; pgrep showed no laws server afterwards):
+smoke_parity_fixes.ps1 110 PASS 0 FAIL; smoke_signer.ps1 36 PASS 0 FAIL; smoke_controlcatalog.ps1 29 PASS 0 FAIL; smoke_s3vectors.ps1 30 PASS 0 FAIL; smoke_resourcegroups.ps1 36 PASS 0 FAIL

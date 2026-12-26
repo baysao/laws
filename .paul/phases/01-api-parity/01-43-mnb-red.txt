@@ -1,0 +1,10 @@
+Must-not-break RED run, plan 01-43 (build host 2026-12-26T07:47Z)
+Sentence: if a smoke script talks to a server it did not start, or leaves one running, live checks report on the wrong process and the result means nothing.
+Check: .paul/runs/_mnb_check_0143.sh <script>: the script binds a free port (port = s.getsockname()[1]), stops its own server (server.terminate()), never kills every laws process and names no fixed port.
+Planted defect in a throwaway /tmp copy of .paul/runs/smoke_parity_fixes.ps1 (never the working tree): the free-port bind replaced by port = 45999, and server.terminate() replaced by pkill -f laws-target/debug/laws. The planted copy was inspected, not run.
+
+--- RED (planted in a /tmp copy, never the working tree)
+planted lines: 1 1
+free_port=0 own_stop=1 kill_every=1 fixed_port=0
+CHECK FAIL
+RED_EXIT 1

@@ -93,6 +93,8 @@ and the shared `/tags/{arn}` route.
 
 1. **RevokeSignature permits any known job, not only Succeeded.** floci refuses revoking a job
    unless its status is `Succeeded`, but jobs here always end `Failed` (no signing backend), which
+
+   **Correction (01-42, 2026-12-26):** floci's jobs do not always end `Failed`. They default to `Failed`, but `floci.services.signer.mock-signing-jobs=true` yields `Succeeded`, and floci then refuses to revoke any job that is not `Succeeded`. laws has no such opt-in (DEBT-009, note corrected).
    would make criterion 12 (`known job → 200 and isRevoked true`) unreachable. The plan's AC wins;
    the IoT platform's `revocationSupported=false` still rejects revocation with ValidationException.
 2. **GetRevocationStatus returns non-empty lists.** floci's implementation always answers an empty

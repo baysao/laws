@@ -90,6 +90,8 @@ it `aws sso login` never retries a pending device authorization.
 The first live `/client/register` attempt hit S3's `POST /{bucket}/{*key}` catch-all
 (`src/services/s3.rs:207`) instead of OIDC: `client` was read as a bucket name and
 `register` as a key. Resolved by merging the S3 catch-all as a `.fallback` on the S3
+
+> **Correction (01-42, 2026-12-26):** nothing was moved to a fallback. `src/services/s3.rs` is unchanged in git; static paths already won in axum over the S3 catch-all. 01-42 keeps that behaviour and proves it live (`smoke_parity_fixes.ps1`, AC-1 and AC-2).
 router rather than a route that could claim a static path. With that in place
 `/token`, `/client/register` and `/device_authorization` reach ssooidc, which the
 live smoke below proves.
@@ -131,6 +133,8 @@ unit tests.
 
 1. **S3 catch-all shadowing.** `POST /client/register` reached S3 before OIDC. Fixed
    by demoting the S3 catch-all to a router fallback so static paths win.
+
+   **Correction (01-42, 2026-12-26):** no such change was made; see the note above.
 2. **`PersistedDashMap` guard across a write.** The pending-poll path needed to set
    the poll timestamp after reading the record; holding the read guard across the
    `insert` would hang the test binary silently. Fixed by cloning the record out
