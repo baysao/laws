@@ -1,0 +1,31 @@
+# 01-39 must-not-break, RED run in a throwaway copy of the uncommitted tree (host 103.93.92.38, 2026-12-26T05:42:33Z)
+# check: cargo test timestream_influxdb::tests::cluster_members_follow_their_cluster
+# planted defect: the line require_removable(&instance)?; deleted from DeleteDbInstance in the copy /tmp/laws-red-0139
+# matching lines in the copy: before=1 after=0
+# own CARGO_TARGET_DIR=/tmp/laws-red-0139-target; the shared target was not used
+   Compiling tower-http v0.6.11
+   Compiling md-5 v0.11.0
+   Compiling base64 v0.22.1
+   Compiling hex v0.4.3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 19s
+     Running unittests src/main.rs (/tmp/laws-red-0139-target/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+
+running 1 test
+test services::timestream_influxdb::tests::cluster_members_follow_their_cluster ... FAILED
+
+failures:
+
+---- services::timestream_influxdb::tests::cluster_members_follow_their_cluster stdout ----
+
+thread 'services::timestream_influxdb::tests::cluster_members_follow_their_cluster' (1109967) panicked at src/services/timestream_influxdb.rs:2376:87:
+called `Result::unwrap_err()` on an `Ok` value: Object {"allocatedStorage": Number(20), "arn": String("arn:aws:timestream-influxdb:us-east-1:000000000000:db-instance/2fb57d3cc2"), "availabilityZone": String("us-east-1a"), "dbClusterId": String("ddd402d0c0"), "dbInstanceType": String("db.influx.medium"), "dbStorageType": String("InfluxIOIncludedT1"), "endpoint": String("localhost"), "id": String("2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::timestream_influxdb::tests::cluster_members_follow_their_cluster
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 445 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`
+RED_EXIT 101
