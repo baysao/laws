@@ -1,0 +1,13 @@
+Must-not-break RED run, plan 01-41 (build host 2026-12-26T07:04Z)
+Check: cargo test dsql::tests::protected_cluster_cannot_be_deleted
+Planted defect in a throwaway /tmp copy: default deletionProtectionEnabled to false when the member is absent (src/services/dsql.rs, deletion.unwrap_or(true) -> deletion.unwrap_or(false)). CARGO_TARGET_DIR=/app/laws-target-red, so the shared test binary was not touched.
+
+before=1 after=0
+test services::dsql::tests::protected_cluster_cannot_be_deleted ... FAILED
+thread 'services::dsql::tests::protected_cluster_cannot_be_deleted' (1160993) panicked at src/services/dsql.rs:1558:17:
+assertion `left == right` failed
+  left: false
+ right: true
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 481 filtered out; finished in 0.00s
+RED_EXIT 101
+

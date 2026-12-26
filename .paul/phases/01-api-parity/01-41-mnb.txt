@@ -1,0 +1,10 @@
+Must-not-break GREEN run, plan 01-41 (build host 2026-12-26T07:05Z)
+Check: cargo test dsql::tests::protected_cluster_cannot_be_deleted, on the untouched /app/laws tree (CARGO_TARGET_DIR=/app/laws-target)
+The protection line is present in the real tree: 1 match for "deletion.unwrap_or(true)"
+
+test services::dsql::tests::protected_cluster_cannot_be_deleted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 481 filtered out; finished in 0.01s
+GREEN_EXIT 0
+
+Smoke the same build: .paul/runs/smoke_dsql.ps1 -> SMOKE PASSED (dsql-smoke.txt)
+Module: cargo test dsql:: -> 18 passed. Full suite: 482 passed. cargo build: 1 warning, the baseline unused `tempfile` dependency.
