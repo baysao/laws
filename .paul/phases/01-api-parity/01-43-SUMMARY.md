@@ -75,8 +75,8 @@ One worker converted the four scripts and wrote the new one (Task 1); the orches
 
 ## Skill Audit
 
-pstack: disabled in config; no plan skills to load. No UI, front-end or data-screen task.
+pstack: disabled in config; no plan skills to load. Reflect and rsi: none (`preferences.reflect: none`). No UI, front-end or data-screen task.
 
 ## Next
 
-Phase 1 is 43 of 43 unified after this plan. What is left in the phase is not a plan: 30 waiting debt rows, eight plans of hub lines still uncommitted (DEBT-030, 031, 032 and the stacked rows), and the reflect pass that runs at this UNIFY.
+Phase 1 is 43 of 43 unified after this plan. What is left in the phase is not a plan: 30 waiting debt rows, eight plans of hub lines still uncommitted (DEBT-030, 031, 032 and the stacked rows). No reflect pass: `preferences.reflect` is `none`.
