@@ -1,0 +1,8 @@
+# 01-40 must-not-break, green run on the real tree (host 103.93.92.38, 2026-12-26T06:26:38Z)
+# check: cargo test kinesis_analytics::tests::stale_version_update_is_refused
+# sha256 of src/services/kinesis_analytics.rs: c5ebf43ba76bfa36c9a5e708c983d8a51129139fb055a227ae7e19e585035312
+test services::kinesis_analytics::tests::stale_version_update_is_refused ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 463 filtered out; finished in 0.11s
+
+GREEN_EXIT 0

@@ -1,0 +1,32 @@
+# 01-40 must-not-break, RED run in a throwaway copy of the uncommitted tree (host 103.93.92.38, 2026-12-26T06:24:02Z)
+# check: cargo test kinesis_analytics::tests::stale_version_update_is_refused
+# planted defect: the version comparison line deleted from UpdateApplication in the copy /tmp/laws-red-0140
+# matching lines in the copy: before=1 after=0
+# own CARGO_TARGET_DIR=/tmp/laws-red-0140-target; the shared target was not used
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `laws` (bin "laws" test) generated 1 warning (run `cargo fix --bin "laws" -p laws --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 18s
+     Running unittests src/main.rs (/tmp/laws-red-0140-target/debug/build/laws/a84d553f71a7a5eb/out/laws-a84d553f71a7a5eb)
+
+running 1 test
+test services::kinesis_analytics::tests::stale_version_update_is_refused ... FAILED
+
+failures:
+
+---- services::kinesis_analytics::tests::stale_version_update_is_refused stdout ----
+
+thread 'services::kinesis_analytics::tests::stale_version_update_is_refused' (1137293) panicked at src/services/kinesis_analytics.rs:922:26:
+UpdateApplication succeeded with {"ApplicationDetail":{"ApplicationARN":"arn:aws:kinesisanalytics:us-east-1:000000000000:application/orders","ApplicationMode":"STREAMING","ApplicationName":"orders","ApplicationStatus":"READY","ApplicationVersionId":3,"CreateTimestamp":1798266381.355,"LastUpdateTimestamp":1798266381.357,"RuntimeEnvironment":"FLINK-1_20","ServiceExecutionRole":"role-3"}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    services::kinesis_analytics::tests::stale_version_update_is_refused
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 463 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--bin laws`
+RED_EXIT 101
+SCRIPT_DONE
